@@ -79,6 +79,28 @@
 
 <body>
 
+    <section class="time-section">
+        <!-- First row: normal time display -->
+        <div class="time-row" id="currentTimeRow">
+            <img src="clock.png" width="64" height="64" alt="Clock">
+            <input type="text" id="currentTimeText" placeholder="Date and time" readonly>
+        </div>
+
+        <!-- Second row: date/time selection -->
+        <div class="time-row" id="setTimeRow" hidden>
+            <img src="calendar.png" width="64" height="64" alt="Calendar">
+
+            <div class="date-time-controls">
+                <input type="date" id="selectedDate">
+                <input type="time" id="selectedTime" step="1">
+            </div>
+
+            <span>Set date and time</span>
+
+            <button id="submitTimeButton" type="button">Submit</button>
+        </div>
+    </section>
+
     <section class="display-section">
         <div class="value" id="vacuum">Vacuum</div>
         <div class="value" id="voltage">Voltage</div>
