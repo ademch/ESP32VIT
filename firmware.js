@@ -46,8 +46,7 @@ $("reboot-btn").addEventListener("click", () => {
 
     if ( !confirm("Are you sure you want to reboot esp32 ?") ) return;
 
-    fetch(`${baseHost}/reboot`)
-     .then(response => { 
+    fetch(`${baseHost}/reboot`).then(response => { 
          console.log(`Reboot sent, status: ${response.status}`);
      });
 

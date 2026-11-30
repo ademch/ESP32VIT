@@ -2,8 +2,6 @@
 const $ = (id) => document.getElementById(id);
 
 var baseHost         = document.location.origin;
-var streamUrl        = baseHost + ':81';
-var streamOverlayUrl = baseHost + ':82';
 
 
 function fetchUrl(url, cb)
@@ -21,68 +19,6 @@ function fetchUrl(url, cb)
         .catch(function(err) { cb(-1, err); });
 }
 
-function setReg(reg, offset, mask, value, cb) {
-    //console.log('Set Reg', '0x'+reg.toString(16), offset, '0x'+mask.toString(16), '0x'+value.toString(16), '('+value+')');
-    value = (value & mask) << offset;
-    mask = mask << offset;
-    fetchUrl(`${baseHost}/reg?reg=${reg}&mask=${mask}&val=${value}`, cb);
-}
-
-function getReg(reg, offset, mask, cb) {
-    mask = mask << offset;
-    fetchUrl(`${baseHost}/greg?reg=${reg}&mask=${mask}`, function(code, txt) {
-        let value = 0;
-        if(code == 200) {
-            value = parseInt(txt);
-            value = (value & mask) >> offset;
-            txt = ''+value;
-        }
-        cb(code, txt);
-    });
-}
-
-const updateRegValue = (el, value, updateRemote) => {
-    let initialValue;
-    let offset = el.attributes.offset ? parseInt(el.attributes.offset.nodeValue) : 0;
-    let mask   = (el.attributes.mask ? parseInt(el.attributes.mask.nodeValue) : 255) << offset;
-    value = (value & mask) >> offset;
-    if (el.type === 'checkbox') {
-        initialValue = el.checked;
-        value = !!value;
-        el.checked = value;
-    }
-    else
-    {
-        initialValue = el.value;
-        el.value = value;
-    }
-}
-
-const printReg = (el) => {
-    let reg    = el.attributes.reg ? parseInt(el.attributes.reg.nodeValue) : 0;
-    let offset = el.attributes.offset ? parseInt(el.attributes.offset.nodeValue) : 0;
-    let mask   = el.attributes.mask ? parseInt(el.attributes.mask.nodeValue) : 255;
-    let value = 0;
-    switch (el.type) {
-        case 'checkbox':
-            value = el.checked ? mask : 0;
-            break;
-        case 'range':
-        case 'select-one':
-            value = el.value;
-            break
-        default:
-            return;
-    }
-    value = (value & mask) << offset;
-    return '0x'+reg.toString(16)+', 0x'+value.toString(16);
-}
-
-/* start_x is used to pass native resolution, start_y is not used*/
-function setWindow(start_x, offset_x,offset_y, total_x,total_y, output_x, output_y, cb)
-{
-    fetchUrl(`${baseHost}/resolution?sx=${start_x}&offx=${offset_x}&offy=${offset_y}&tx=${total_x}&ty=${total_y}&ox=${output_x}&oy=${output_y}`, cb);
-}
 
 const hide = el => {
     el.classList.add('hidden');
@@ -194,98 +130,6 @@ const wb          = $('wb_mode-group');
 
 document.addEventListener('DOMContentLoaded', function (event)
 {
-    $('set-reg').onclick = () => {
-        let reg   = parseInt($('reg-addr').value);
-        let mask  = parseInt($('reg-mask').value);
-        let value = parseInt($('reg-value').value);
-
-        setReg(reg, 0, mask, value, function(code, txt) { if (code != 200) { alert('Error['+code+']: '+txt); }
-        });
-    }
-
-    $('get-reg').onclick = () => {
-        let reg   = parseInt($('get-reg-addr').value);
-        let mask  = parseInt($('get-reg-mask').value);
-        let value = $('get-reg-value');
-
-        getReg(reg, 0, mask, function(code, txt) {
-            if (code != 200) { value.innerHTML = 'Error['+code+']: '+txt; }
-            else {
-                value.innerHTML = '0x' + parseInt(txt).toString(16) + ' ('+txt+')';
-            }
-        });
-    }
-
-    $('set-xclk').onclick = () => {
-        let xclk = parseInt($('xclk').value);
-
-        fetchUrl(`${baseHost}/xclk?xclk=${xclk}`,
-                 function(code, txt) { if (code != 200) { alert('Error['+code+']: '+txt); }  }
-                );
-    }
-
-    $('mlxDeviceTBtn').onclick = () => {
-        fetchUrl(`${baseHost}/mlx?var=device_temperature&val=0`,
-                 function(code, txt) {
-                     if (code != 200)
-                         alert('Error[' + code + ']: ' + txt);
-                     else
-                         $('mlxDeviceT').value = txt;
-                 }
-             );
-    }
-
-    $('mlxDeviceVBtn').onclick = () => {
-        fetchUrl(`${baseHost}/mlx?var=device_voltage&val=0`,
-                 function(code, txt) {
-                     if (code != 200)
-                         alert('Error[' + code + ']: ' + txt);
-                     else
-                         $('mlxDeviceV').value = txt;
-                 }
-             );
-    }
-
-    $('set-resolution').onclick = () => {
-        let start_x  = parseInt($('start-x').value);
-        let offset_x = parseInt($('offset-x').value);
-        let offset_y = parseInt($('offset-y').value);
-        let total_x  = parseInt($('total-x').value);
-        let total_y  = parseInt($('total-y').value);
-        let output_x = parseInt($('output-x').value);
-        let output_y = parseInt($('output-y').value);
-                  
-        setWindow(start_x, offset_x,offset_y, total_x,total_y, output_x,output_y,
-                  function (code, txt) {
-                      if (code != 200) { alert('Error['+code+']: ' + txt);
-                      }
-                  });
-    }
-
-    const setRegValue = (el) => {
-
-        let reg    = el.attributes.reg    ? parseInt(el.attributes.reg.nodeValue)    : 0;
-        let offset = el.attributes.offset ? parseInt(el.attributes.offset.nodeValue) : 0;
-        let mask   = el.attributes.mask   ? parseInt(el.attributes.mask.nodeValue)   : 255;
-        let value = 0;
-        switch (el.type) {
-            case 'checkbox':
-                value = el.checked ? mask : 0;
-                break;
-            case 'range':
-            case 'text':
-            case 'select-one':
-                value = el.value;
-                break
-            default:
-                return;
-        }
-
-        setReg(reg, offset, mask, value,
-               function(code, txt) { if (code != 200) { alert('Error['+code+']: '+txt); }  }
-              );
-    }
-
     // Attach on change action for register elements
     document
       .querySelectorAll('.reg-action')
@@ -301,8 +145,8 @@ document.addEventListener('DOMContentLoaded', function (event)
 
     // read initial values
     fetch(`${baseHost}/status`)
-        .then(function (response) { return response.json(); })
-        .then(function (state) {
+        .then(function(response) { return response.json(); })
+        .then(function(state) {
             document
                 .querySelectorAll('.default-action')
                     .forEach( el => { updateGUIvalue(el, state[el.id], false); } );

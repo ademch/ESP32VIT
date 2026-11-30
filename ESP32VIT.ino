@@ -53,8 +53,10 @@ bool i2cDevicePresent(uint8_t address)
 	return Wire.endTransmission() == 0;
 }
 
-DS3231 rtc;
+DS3231  rtc;
 ADS1115 adc;
+
+bool sdInitialized = false;
 
 
 void setup()
@@ -128,6 +130,8 @@ void setup()
 			Serial.println("fail");
 			return;
 		}
+
+		sdInitialized = true;
 
 	Serial.println("success");
 

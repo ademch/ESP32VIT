@@ -100,9 +100,11 @@ bool DS3231::SetTime(const char* date_time)
 	uint16_t year;
 	uint8_t  month, day, hour, min, sec;
 	
-	if (sscanf(date_time, "%hhu %c%c%c %hu %hhu:%hhu:%hhu",
-		                  &day, &strMon[0],&strMon[1],&strMon[2], &year, &hour, &min, &sec) != 8)
+	if (sscanf(date_time,
+			   "%hhu %c%c%c %hu %hhu:%hhu:%hhu",
+		       &day, &strMon[0],&strMon[1],&strMon[2], &year, &hour, &min, &sec) != 8) {
 		return false;
+	}
 
 	char* p = strstr(g_strMonthNames, strMon);
 	if (!p)

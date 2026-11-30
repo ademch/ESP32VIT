@@ -31,8 +31,53 @@
             font-family: Arial, sans-serif;
         }
 
+        /* Time section */
+        .time-section {
+            height: 15%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Both alternative rows */
+        .time-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+        }
+
+        /* Hide inactive row */
+        .time-row[hidden] {
+            display: none;
+        }
+
+        /* Date and time input group */
+        .date-time-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .time-row img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+        }
+
+        .time-row input,
+        .time-row span {
+            font-size: 1.5rem;
+        }
+
+        #currentTimeText {
+            font-size: 2.0rem;
+            font-family: "Orbitron", sans-serif;
+        }
+
         .display-section {
-            height: 70%;
+            height: 55%;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -47,8 +92,22 @@
             text-align: center;
         }
 
+
+        .gas-section {
+            height: 10%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            font-size: 1.25rem;
+        }
+
+        .gas-section select {
+           font-size: inherit;
+        }
+        
         .control-section {
-            height: 15%;
+            height: 10%;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -56,24 +115,33 @@
         }
 
         .update-section {
-            height: 15%;
+            height: 10%;
             display: flex;
             justify-content: center;
             align-items: center;
         }
 
         button {
-            font-size: 1.5rem;
-            padding: 15px 30px;
+            font-size: 1.0rem;
+            padding: 5px 10px;
             cursor: pointer;
             border: 2px solid black;
-            border-radius: 8px;
+            border-radius: 4px;
             background-color: white;
         }
 
-            button:active {
-                transform: scale(0.97);
-            }
+        button:active {
+            transform: scale(0.97);
+        }
+
+        input[type="file"]::file-selector-button {
+            font-size: 1.0rem;
+            padding: 5px 10px;
+            cursor: pointer;
+            border: 2px solid black;
+            border-radius: 4px;
+            background-color: white;
+        }
     </style>
 </head>
 
@@ -81,23 +149,23 @@
 
     <section class="time-section">
         <!-- First row: normal time display -->
-        <div class="time-row" id="currentTimeRow">
+        <div class="time-row" id="currentTimeRow" >
             <img src="clock.png" width="64" height="64" alt="Clock">
-            <input type="text" id="currentTimeText" placeholder="Date and time" readonly>
+            <span id="currentTimeText">Date and time</span>
         </div>
 
         <!-- Second row: date/time selection -->
         <div class="time-row" id="setTimeRow" hidden>
             <img src="calendar.png" width="64" height="64" alt="Calendar">
 
+            <span>Set date and time</span>
+            
             <div class="date-time-controls">
                 <input type="date" id="selectedDate">
                 <input type="time" id="selectedTime" step="1">
             </div>
 
-            <span>Set date and time</span>
-
-            <button id="submitTimeButton" type="button">Submit</button>
+            <button id="setTimeButton" type="button">Set</button>
         </div>
     </section>
 
@@ -106,38 +174,175 @@
         <div class="value" id="voltage">Voltage</div>
     </section>
 
+    <section class="gas-section">
+        <span id="workingGasText">Working gas</span>
+        <select id="gas-combobox">
+            <option value="N2" data-gas-dep-pressure-transducer-constant="87"     data-relative-sensitivity-to-gas="1.00">N&#8322;</option>
+            <option value="H2" data-gas-dep-pressure-transducer-constant="185.11" data-relative-sensitivity-to-gas="0.47">H&#8322;</option>
+            <option value="He" data-gas-dep-pressure-transducer-constant="483.33" data-relative-sensitivity-to-gas="0.18">He</option>
+            <option value="Ne" data-gas-dep-pressure-transducer-constant="348"    data-relative-sensitivity-to-gas="0.25">Ne</option>
+            <option value="Ar" data-gas-dep-pressure-transducer-constant="66.41"  data-relative-sensitivity-to-gas="1.31">Ar</option>
+            <option value="Kr" data-gas-dep-pressure-transducer-constant="43.94"  data-relative-sensitivity-to-gas="1.98">Kr</option>
+            <option value="Xe" data-gas-dep-pressure-transducer-constant="32.10"  data-relative-sensitivity-to-gas="2.71">Xe</option>
+        </select>
+    </section>
+
     <section class="control-section">
         <button id="startButton">Start Monitoring</button>
         <button id="stopButton">Stop Monitoring</button>
     </section>
 
     <section class="update-section">
-        <button id="updateButton">Update Server</button>
+        <fieldset class="webserver-group">
+            <legend>Webserver</legend>
+
+            <input type="file" id="firmware-fileInput" accept="text/html" style="display: inline-block; max-width: 300px;">
+            <button id="upload-firmware-btn">Update...</button>
+            <button id="reboot-btn">Reboot ESP32...</button>
+        </fieldset>
     </section>
 
     <script>
-    const startButton = document.getElementById("startButton");
-    const stopButton = document.getElementById("stopButton");
-    const updateButton = document.getElementById("updateButton");
+        const startButton  = document.getElementById("startButton");
+        const stopButton   = document.getElementById("stopButton");
+        const updateButton = document.getElementById("updateButton");
 
-    startButton.addEventListener("click", () => {
-        console.log("Start Monitoring");
-    });
+        startButton.addEventListener("click", () => {
+            console.log("Start Monitoring");
+        });
 
-    stopButton.addEventListener("click", () => {
-        console.log("Stop Monitoring");
-    });
+        stopButton.addEventListener("click", () => {
+            console.log("Stop Monitoring");
+        });
 
-    updateButton.addEventListener("click", () => {
-        console.log("Update Server");
-    });
+        function showCurrentTime() {
+            document.getElementById("currentTimeRow").hidden = false;
+            document.getElementById("setTimeRow").hidden = true;
+        }
+
+        function showTimeSelection() {
+            document.getElementById("currentTimeRow").hidden = true;
+            document.getElementById("setTimeRow").hidden = false;
+        }
+
+        function formatDateTime(date) {
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+            const pad = value => String(value).padStart(2, '0');
+
+            return (    pad(date.getDate()) + " " +
+                        months[date.getMonth()] + " " +
+                        date.getFullYear() + " " +
+                        pad(date.getHours()) + ":" +
+                        pad(date.getMinutes()) + ":" +
+                        pad(date.getSeconds())
+                    );
+        }
+
+        document.getElementById("setTimeButton").addEventListener("click", () => {
+
+            const dateValue = document.getElementById("selectedDate").value;
+            const timeValue = document.getElementById("selectedTime").value;
+
+            if (!dateValue || !timeValue) {
+                alert("Please select date and time");
+                return;
+            }
+
+            const [year, month, day]     = dateValue.split("-").map(Number);
+            const [hour, minute, second] = timeValue.split(":").map(Number);
+
+            const date = new Date( year, month - 1, day, hour, minute, second );
+
+            const dateTimeString = formatDateTime(date);
+
+            console.log(dateTimeString);
+
+            try {
+                const response = await fetch("/settime", {  method: "POST",
+                                                            headers: {  "Content-Type": "text/plain"
+                                                                     },
+                                                            body: dateTimeString
+                                                         }
+                                            );
+
+                if (!response.ok) {
+                    throw new Error("HTTP error: " + response.status);
+                }
+
+                alert("Date and time updated successfully");
+
+                // Optionally refresh the displayed time.
+                await queryServerTime();
+            }
+            catch (error) {
+                console.error("Failed to set date and time:", error);
+                alert("Failed to update date and time");
+            }
+        });
+
+        const currentTimeRow  = document.getElementById("currentTimeRow");
+        const setTimeRow      = document.getElementById("setTimeRow");
+        const currentTimeText = document.getElementById("currentTimeText");
+
+        let timeQueryInterval = null;
+
+        async function queryServerTime()
+        {
+            try
+            {
+                const response = await fetch("/gettime", {  method: "GET",
+                                                            cache: "no-store"
+                                                         });
+
+                if (response.status == 200)
+                {
+                    const dateTime = await response.text();
+                    currentTimeText.textContent = dateTime;
+
+                    showCurrentTime();
+
+                    return true;
+                }
+                else if (response.status == 503)
+                {
+                    showTimeSelection();
+                    return false;
+                }
+                else
+                {
+                    throw new Error("Server returned " + response.status);
+                }
+
+            }
+            catch (error)
+            {
+                console.error("Time query failed:", error);
+                return false;
+            }
+        }
+
+        async function initializeTime()
+        {
+            const success = await queryServerTime();
+
+            if (success)
+            {
+                // Update time every second
+                timeQueryInterval = setInterval(queryServerTime, 1000);
+            }
+        }
+
+        // Query server when page has loaded
+        document.addEventListener("DOMContentLoaded", initializeTime);
     </script>
 
     <script src="script.js"></script>
     <script src="firmware.js"></script>
+    <!-- 
     <script src="scriptCaptureAndStream.js"></script>
     <script src="save.js"></script>
-    <script src="calibrate.js"></script>
+    -->
 
     </body>
 </html>
