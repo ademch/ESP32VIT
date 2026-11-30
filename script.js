@@ -1,200 +1,174 @@
 
 const $ = (id) => document.getElementById(id);
 
-var baseHost         = document.location.origin;
+var baseHost  = document.location.origin;
 
 
-function fetchUrl(url, cb)
+$('startButton').addEventListener("click", () => {
+    console.log("Start Monitoring");
+});
+
+$('stopButton').addEventListener("click", () => {
+    console.log("Stop Monitoring");
+});
+
+function showCurrentTime() {
+    document.getElementById("currentTimeRow").hidden = false;
+    document.getElementById("setTimeRow").hidden     = true;
+}
+
+function showTimeSelection() {
+    document.getElementById("currentTimeRow").hidden = true;
+    document.getElementById("setTimeRow").hidden     = false;
+}
+
+function formatDateTime(date) {
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    const pad = value => String(value).padStart(2, '0');
+
+    return (    pad(date.getDate()) + " " +
+                months[date.getMonth()] + " " +
+                date.getFullYear() + " " +
+                pad(date.getHours()) + ":" +
+                pad(date.getMinutes()) + ":" +
+                pad(date.getSeconds())
+           );
+}
+
+$('setTimeButton').addEventListener("click", async () => {
+
+    const dateValue = $('selectedDate').value;
+    const timeValue = $('selectedTime').value;
+
+    if (!dateValue || !timeValue) {
+        alert("Please select date and time");
+        return;
+    }
+
+    const [year, month, day]     = dateValue.split("-").map(Number);
+    const [hour, minute, second] = timeValue.split(":").map(Number);
+
+    const date = new Date( year, month - 1, day, hour, minute, second );
+
+    const dateTimeString = formatDateTime(date);
+
+    console.log(dateTimeString);
+
+    try {
+        const response = await fetch(`${baseHost}/settime`, {  method: "POST",
+                                                               headers: {  "Content-Type": "text/plain"
+                                                                        },
+                                                               body: dateTimeString
+                                                            }
+                                    );
+
+        if (!response.ok) {
+            throw new Error("HTTP error: " + response.status);
+        }
+
+        alert("Date and time updated successfully");
+
+        // Optionally refresh the displayed time.
+        await queryServerTime();
+    }
+    catch (error) {
+        console.error("Failed to set date and time:", error);
+        alert("Failed to update date and time");
+    }
+});
+
+
+let timeQueryInterval = null;
+
+async function queryServerTime()
 {
-    fetch(url)
-        .then(function(response)
+    try
+    {
+        const response = await fetch(`${baseHost}/gettime`, {  method: "GET",
+                                                               cache: "no-store"
+                                                            });
+
+        if (response.status == 200)
         {
-            if (response.status !== 200) { cb(response.status, response.statusText); }
-            else {
-                response.text()
-                    .then(function(data) { cb(200, data); })
-                    .catch(function(err) { cb(-1, err); });
-            }
-        })
-        .catch(function(err) { cb(-1, err); });
-}
+            const dateTime = await response.text();
+            $('currentTimeText').textContent = dateTime;
 
+            showCurrentTime();
 
-const hide = el => {
-    el.classList.add('hidden');
-}
-const show = el => {
-    el.classList.remove('hidden');
-}
-
-const disable = el => {
-    el.classList.add('disabled');
-    el.disabled = true;
-}
-
-const enable = el => {
-    el.classList.remove('disabled');
-    el.disabled = false;
-}
-
-const updateGUIvalue = (el, value, updateRemote) => {
-
-    updateRemote = updateRemote == null ? true : updateRemote;
-
-    let initialValue;
-    if (el.type === 'checkbox')
-    {
-        initialValue = el.checked;
-        value = !!value;
-        el.checked = value;
-    }
-    else
-    {
-        initialValue = el.value;
-        el.value = value;
-    }
-
-    if (updateRemote && initialValue !== value) {
-        updateDeviceParam(el);
-    }
-    else if (!updateRemote)
-    {
-        if (el.id === "aec") {
-            value ? hide(exposure) : show(exposure);
+            return true;
         }
-        else if (el.id === "agc")
+        else if (response.status == 503)
         {
-            if (value) {
-                show(gainCeiling);
-                hide(agcGain);
-            }
-            else
-            {
-                hide(gainCeiling);
-                show(agcGain);
-            }
-        }
-        else if (el.id === "awb_gain") {
-            value ? show(wb) : hide(wb);
-        }
-        else if (el.id == "led_intensity") {
-            value > -1 ? show(ledGroup) : hide(ledGroup);
-        }
-    }
-}
-
-
-function updateDeviceParam(el) {
-
-    let value;
-
-    switch (el.type)
-    {
-        case 'checkbox':
-            value = el.checked ? 1 : 0;
-            break
-        case 'number':
-            value = parseFloat(el.value);
-            break
-        case 'range':
-        case 'select-one':
-            value = el.value;
-            break
-        case 'button':
-        case 'submit':
-            value = '1';
-            break
-        default:
-            return
-    }
-
-    const query = `${baseHost}/control?var=${el.id}&val=${value}`;
-
-    fetch(query)
-      .then(response => { 
-          console.log(`request to ${query} finished, status: ${response.status}`);
-      })
-}
-
-
-const ledGroup    = $('led-group');
-const agc         = $('agc');
-const agcGain     = $('agc_gain-group');
-const gainCeiling = $('gainceiling-group');
-const aec         = $('aec');
-const exposure    = $('aec_value-group');
-const awb         = $('awb_gain');
-const wb          = $('wb_mode-group');
-
-//=================================================================================
-
-document.addEventListener('DOMContentLoaded', function (event)
-{
-    // Attach on change action for register elements
-    document
-      .querySelectorAll('.reg-action')
-      .forEach(el => {
-          if (el.type === 'text') {
-              el.onkeyup = function(e) { if (e.keyCode == 13) { setRegValue(el); }  }
-          }
-          else {
-              el.onchange = () => setRegValue(el);
-          }
-      })
-
-
-    // read initial values
-    fetch(`${baseHost}/status`)
-        .then(function(response) { return response.json(); })
-        .then(function(state) {
-            document
-                .querySelectorAll('.default-action')
-                    .forEach( el => { updateGUIvalue(el, state[el.id], false); } );
-
-            document
-                .querySelectorAll('.reg-action')
-                    .forEach(el => {
-                        let reg = el.attributes.reg ? parseInt(el.attributes.reg.nodeValue) : 0;
-                        if (reg == 0) { return; }
-
-                        updateRegValue(el, state['0x' + reg.toString(16)], false);
-                    })
-        });
-
-
-
-    // Attach default on change action
-    document
-      .querySelectorAll('.default-action')
-      .forEach(el => { el.onchange = () => updateDeviceParam(el); })
-
-    // Custom actions
-
-    // Gain
-    agc.onchange = () => {
-        updateDeviceParam(agc);
-        if (agc.checked)
-        {
-            show(gainCeiling);
-            hide(agcGain);
+            showTimeSelection();
+            return false;
         }
         else
         {
-            hide(gainCeiling);
-            show(agcGain);
+            throw new Error("Server returned " + response.status);
         }
+
+    }
+    catch (error)
+    {
+        console.error("Time query failed:", error);
+        return false;
+    }
+}
+
+async function queryServerVoltage()
+{
+    try
+    {
+        const response = await fetch(`${baseHost}/getvoltage`, {  method: "GET",
+                                                                  cache: "no-store"
+                                                               });
+
+        if (response.status == 200)
+        {
+            const strVoltage = await response.text();
+            $('voltage').textContent = strVoltage;
+
+            return true;
+        }
+        else if (response.status == 503)
+        {
+            $('voltage').textContent = "Current: ADS unavailable";
+            $('vacuum').textContent  = "Vacuum: unknown";
+            return false;
+        }
+        else
+        {
+            throw new Error("Server returned " + response.status);
+        }
+
+    }
+    catch (error)
+    {
+        console.error("Voltage query failed:", error);
+        return false;
+    }
+}
+
+
+async function ONinitialize()
+{
+    const successTime = await queryServerTime();
+
+    if (successTime)
+    {
+        // Update time every second
+        timeQueryInterval = setInterval(queryServerTime, 1000);
     }
 
-    // Exposure
-    aec.onchange = () => {
-        updateDeviceParam(aec);
-        aec.checked ? hide(exposure) : show(exposure);
-    }
+    const successVoltage = await queryServerVoltage();
 
-    // AWB
-    awb.onchange = () => {
-        updateDeviceParam(awb);
-        awb.checked ? show(wb) : hide(wb);
+    if (successVoltage)
+    {
+        // Update time every second
+        timeQueryInterval = setInterval(queryServerVoltage, 1000);
     }
+}
 
-})
+// Query server when page has loaded
+document.addEventListener("DOMContentLoaded", ONinitialize);
