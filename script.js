@@ -5,6 +5,9 @@ var baseHost  = document.location.origin;
 
 
 $('startButton').addEventListener("click", () => {
+    
+    if ( !confirm("Are you sure you want to start monitoring?") ) return;
+
     console.log("Start Monitoring");
 });
 

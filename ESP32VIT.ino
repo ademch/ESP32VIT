@@ -22,6 +22,12 @@ const char *ap_ssid     = "ESP32VIT_AP";
 const char *ap_password = "12345678";
 
 
+VIT_STAGE vit_stage           = VIT_STAGE_ZERO;
+VIT_GAIN  vit_gain            = X0;
+bool bVITmonitoringInProgress = false;
+float fADCVoltage			  = -1.0;
+std::string strRTCdateTime    = "";
+float fRTCtemperature		  = -1.0;
 
 // Callback when station connects
 void onClientConnected(WiFiEvent_t event, WiFiEventInfo_t info)
@@ -59,6 +65,32 @@ ADS1115 adc;
 bool sdInitialized = false;
 
 
+void SetGPIOStateLowHiZ(uint8_t pin, uint16_t state)
+{
+    if (state == LOW)
+	{
+		digitalWrite(pin, LOW);
+        pinMode(pin, OUTPUT);
+    }
+    else if (state == HIGH_Z)
+	{
+        // Hi-Z
+		pinMode(pin, INPUT);
+    }
+}
+
+
+void SetVITGain(VIT_GAIN gain)
+{
+    if (gain > X0_0001) return;
+
+    for (uint8_t i = 0; i < 4; i++)
+    {
+        SetGPIOStateLowHiZ(RELAY_PINS[i], RELAY_STATES[gain][i]);
+    }
+}
+
+
 void setup()
 {
 	delay(2000);
@@ -77,17 +109,7 @@ void setup()
 	pinMode(LED_GREEN_GPIO_NUM, OUTPUT);
 
 	// configure RELAY CONTROL pins
-	digitalWrite(REL1_GPIO_NUM, LOW);
-	pinMode(REL1_GPIO_NUM, OUTPUT);
-
-	digitalWrite(REL2_GPIO_NUM, LOW);
-	pinMode(REL2_GPIO_NUM, OUTPUT);
-
-	digitalWrite(REL3_GPIO_NUM, LOW);
-	pinMode(REL3_GPIO_NUM, OUTPUT);
-
-	digitalWrite(REL4_GPIO_NUM, LOW);
-	pinMode(REL4_GPIO_NUM, OUTPUT);
+	SetVITGain(VIT_GAIN_X0);
 
 	// Initialize I2C with custom pins and frequency (default 100kHz)
 	Wire.begin(I2C_SDA_GPIO_NUM, I2C_SCL_GPIO_NUM, 100000);	// SDA, SCL, frequency in Hz
@@ -115,10 +137,12 @@ void setup()
 		{
 			digitalWrite(LED_AMBER_GPIO_NUM, HIGH);
 			Serial.println("fail");
-			return;
 		}
 
 		adc.begin();
+
+		adc.setGain(ADS1115::Gain::GAIN_SIXTEEN);           // +/-0.256 V
+		adc.setDataRate(ADS1115::DataRate::SPS_32);
 
 	Serial.println("success");
 
@@ -198,33 +222,53 @@ void setup()
   digitalWrite(LED_GREEN_GPIO_NUM, HIGH);
 }
 
+
+
 void loop()
 {
-  // Do nothing. Everything is done in another task by the web server
+	if (bVITmonitoringInProgress)
+	{
+		strRTCdateTime = rtc.GetTime();
 
-  //Serial.println(".");
+			if (strRTCdateTime.empty())
+				Serial.println("Date time: read failed");
+			else
+				Serial.printf("Date time: %s\n", strRTCdateTime);
 
-  digitalWrite(REL1_GPIO_NUM, HIGH);
-  delay(1000);
-  digitalWrite(REL1_GPIO_NUM, LOW);
+		fRTCtemperature = rtc.getTemperature();
 
-  digitalWrite(REL2_GPIO_NUM, HIGH);
-  delay(1000);
-  digitalWrite(REL2_GPIO_NUM, LOW);
+			if (fRTCtemperature == -1.0)
+				Serial.println("Temperature: read failed");
+			else
+				Serial.printf("Temperature: %f\n", fRTCtemperature);
 
-  digitalWrite(REL3_GPIO_NUM, HIGH);
-  delay(1000);
-  digitalWrite(REL3_GPIO_NUM, LOW);
+		fADCVoltage = adc.readVoltageDifferential(ADS1115_AIN0, ADS1115_AIN1);
 
-  digitalWrite(REL4_GPIO_NUM, HIGH);
-  delay(1000);
-  digitalWrite(REL4_GPIO_NUM, LOW);
+			if (isnan(fADCVoltage))
+				Serial.println("Voltage: read failed");
+			else
+				Serial.printf("Voltage: %f\n", fVoltage);
 
-  float fVoltage = adc.readVoltageDifferential(ADS1115_AIN0, ADS1115_AIN1);
-  if (isnan(fVoltage))
-  {
-	  Serial.println("Read failed");
-  }
-  Serial.printf("Voltage: %f\n", fVoltage);
+		if (measuredVoltage_mV >= UPPER_THRESHOLD_MV)
+		{
+			// Approaching the upper measurement limit: decrease gain coefficient
+			if (vit_gain < VIT_GAIN_X0_0001)
+			{
+				vit_gain++;
+				SetVITGain(vit_gain);
+			}
+		}
+		else if (measuredVoltage_mV <= LOWER_THRESHOLD_MV)
+		{
+			// Signal is close to zero: increase gain coefficient
+			if (vit_gain > VIT_GAIN_X1)
+			{
+				vit_gain--;
+				SetVITGain(vit_gain);
+			}
+		}
+	}
+
+    delay(1000);
 
 }

@@ -39,23 +39,23 @@ public:
 	};
 
 	enum class Mode : uint16_t {
-		MODE_CONTINUOUS = 0x0000,
+		MODE_CONTINUOUS  = 0x0000,
 		MODE_SINGLE_SHOT = 0x0100
 	};
 
 	enum class ComparatorMode : uint16_t {
 		COMPARATOR_TRADITIONAL = 0x0000,
-		COMPARATOR_WINDOW = 0x0010
+		COMPARATOR_WINDOW      = 0x0010
 	};
 
 	enum class ComparatorPolarity : uint16_t {
-		ACTIVE_LOW = 0x0000,
+		ACTIVE_LOW  = 0x0000,
 		ACTIVE_HIGH = 0x0008
 	};
 
 	enum class ComparatorLatching : uint16_t {
 		COMPARATOR_NON_LATCHING = 0x0000,
-		COMPARATOR_LATCHING = 0x0004
+		COMPARATOR_LATCHING     = 0x0004
 	};
 
 	enum class ComparatorQueue : uint16_t {
@@ -64,6 +64,8 @@ public:
 		ASSERT_AFTER_4  = 0x0002,
 		ASSERT_DISABLED = 0x0003
 	};
+
+	bool bOnline;
 
 	explicit ADS1115(TwoWire &wire = Wire, uint8_t address = I2C_ADS_ADDRESS);
 
@@ -90,11 +92,11 @@ public:
 	bool readLastConfig(uint16_t &configValue);
 
 private:
-	static constexpr uint8_t REG_CONVERSION = 0x00;
-	static constexpr uint8_t REG_CONFIG		= 0x01;
-	static constexpr uint8_t REG_LO_THRESH  = 0x02;
-	static constexpr uint8_t REG_HI_THRESH  = 0x03;
-	static constexpr uint16_t OS_SINGLE		= 0x8000;
+	static constexpr uint8_t  REG_CONVERSION = 0x00;
+	static constexpr uint8_t  REG_CONFIG	 = 0x01;
+	static constexpr uint8_t  REG_LO_THRESH  = 0x02;
+	static constexpr uint8_t  REG_HI_THRESH  = 0x03;
+	static constexpr uint16_t OS_SINGLE		 = 0x8000;
 
 	uint16_t buildConfig(uint16_t muxBits) const;
 	uint16_t muxForSingleEnded(uint8_t channel) const;

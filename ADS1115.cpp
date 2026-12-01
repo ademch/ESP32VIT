@@ -63,10 +63,14 @@ ADS1115::ADS1115(TwoWire &wire, uint8_t address)
 		_compPolarity(ComparatorPolarity::ACTIVE_LOW),
 		_compLatching(ComparatorLatching::COMPARATOR_NON_LATCHING),
 		_compQueue(ComparatorQueue::ASSERT_DISABLED)
-{}
+{
+	bOnline = false;
+}
 
 bool ADS1115::begin()
 {
+	if (!bOnline) return false;
+
 	uint16_t value = 0;
 
 	if (!readRegister(REG_CONFIG, value))
@@ -100,12 +104,16 @@ void ADS1115::setComparator(ComparatorMode mode, ComparatorPolarity polarity, Co
 
 bool ADS1115::setComparatorThresholds(int16_t low, int16_t high)
 {
+	if (!bOnline) return false;
+
 	return writeRegister(REG_LO_THRESH, static_cast<uint16_t>(low)) &&
 		   writeRegister(REG_HI_THRESH, static_cast<uint16_t>(high));
 }
 
 bool ADS1115::readRawSingleEnded(uint8_t channel, int16_t &value)
 {
+	if (!bOnline) return false;
+
 	const uint16_t muxBits = muxForSingleEnded(channel);
 	if (muxBits == 0) return false;
 
@@ -130,6 +138,8 @@ bool ADS1115::readRawSingleEnded(uint8_t channel, int16_t &value)
 
 float ADS1115::readVoltageSingleEnded(uint8_t channel)
 {
+	if (!bOnline) return false;
+
 	int16_t raw = 0;
 	if (!readRawSingleEnded(channel, raw))
 		return NAN;
@@ -139,6 +149,8 @@ float ADS1115::readVoltageSingleEnded(uint8_t channel)
 
 bool ADS1115::readRawDifferential(uint8_t posChannel, uint8_t negChannel, int16_t &value)
 {
+	if (!bOnline) return false;
+
 	const uint16_t muxBits = muxForDifferential(posChannel, negChannel);
 	if (muxBits == 0xFFFF)
 		return false;
@@ -164,6 +176,8 @@ bool ADS1115::readRawDifferential(uint8_t posChannel, uint8_t negChannel, int16_
 
 float ADS1115::readVoltageDifferential(uint8_t posChannel, uint8_t negChannel)
 {
+	if (!bOnline) return NAN;
+
 	int16_t raw = 0;
 	if (!readRawDifferential(posChannel, negChannel, raw))
 		return NAN;
@@ -174,33 +188,35 @@ float ADS1115::readVoltageDifferential(uint8_t posChannel, uint8_t negChannel)
 float ADS1115::rawToVoltage(int16_t raw) const
 {
 	// full scale range
-	float fsr = 6.144f;
+	float fFullScaleRange = 6.144f;
 	switch (_gain)
 	{
 	case Gain::GAIN_TWO_THIRDS:
-		fsr = 6.144f;
+		fFullScaleRange = 6.144f;
 		break;
 	case Gain::GAIN_ONE:
-		fsr = 4.096f;
+		fFullScaleRange = 4.096f;
 		break;
 	case Gain::GAIN_TWO:
-		fsr = 2.048f;
+		fFullScaleRange = 2.048f;
 		break;
 	case Gain::GAIN_FOUR:
-		fsr = 1.024f;
+		fFullScaleRange = 1.024f;
 		break;
 	case Gain::GAIN_EIGHT:
-		fsr = 0.512f;
+		fFullScaleRange = 0.512f;
 		break;
 	case Gain::GAIN_SIXTEEN:
-		fsr = 0.256f;
+		fFullScaleRange = 0.256f;
 		break;
 	}
-	return (fsr / 32768.0f) * static_cast<float>(raw);
+	return (fFullScaleRange / 32768.0f) * static_cast<float>(raw);
 }
 
 bool ADS1115::readLastConfig(uint16_t &configValue)
 {
+	if (!bOnline) return false;
+
 	return readRegister(REG_CONFIG, configValue);
 }
 

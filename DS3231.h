@@ -28,10 +28,10 @@ public:
 
 	// Oscillator functions
 
-	void enableOscillator(bool bOn, bool battery, uint8_t frequency);
+	bool enableOscillator(bool bOn, bool battery, uint8_t frequency);
 
-	// Turns the 32kHz output pin on (true); or off (false).
-	void enable32kHzOutput(bool bOn);
+	// Turns the 32kHz output pin on (true) or off (false)
+	bool enable32kHzOutput(bool bOn);
 
 	// The OSF is cleared by function setSecond()
 	bool oscillatorCheck();

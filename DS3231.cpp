@@ -1,7 +1,6 @@
-/*
-	https://github.com/NorthernWidget/DS3231
 
-*/
+//	https://github.com/NorthernWidget/DS3231
+
 
 #include "DS3231.h"
 
@@ -18,8 +17,8 @@
 #define REG_CONTROL		   0x0E
 #define REG_CONTROL_STATUS 0x0F
 
-#define BIT_OSF			   0b10000000
-#define BIT_BBSQW		   0b01000000
+#define BIT_OSF			   0b10000000	// Oscillator Stop Flag
+#define BIT_BBSQW		   0b01000000	// Battery-Backed Square-Wave Enable
 #define BIT_EN32KHZ		   0b00001000
 
 
@@ -76,25 +75,14 @@ uint32_t date2days(uint16_t y, uint8_t m, uint8_t d)
 	return days + 365UL * y + (y + 3)/4 - y/100 - 1;
 }
 
+//------------------------------------------DS3231------------------------------------------------------
 
-// 7 = Sunday
-// 1 = Monday
-// 2 = Tuesday
-// 3 = Wednesday
-// 4 = Thursday
-// 5 = Friday
-// 6 = Saturday
-uint8_t DS3231::dayOfTheWeek(uint16_t y, uint8_t m, uint8_t d)
-{
-	uint32_t day = date2days(y, m, d);
-	day = (day + 6) % 7;
-
-	return (d == 0) ? 7 : day;
-}
 
 // Format is "dd Mmm yyyy hh:mm:ss" (same as __DATE__ and __TIME__)
 bool DS3231::SetTime(const char* date_time)
 {
+	if (!bOnline) return false;
+	
 	char strMon[4] = {'0','0','0','0'};
 
 	uint16_t year;
@@ -146,6 +134,8 @@ bool DS3231::SetTime(const char* date_time)
 // Format is "dd Mmm yyyy Dow hh:mm:ss"
 std::string DS3231::GetTime()
 {
+	if (!bOnline) return "";
+	
 	// Set address pointer to 00h
 	_Wire.beginTransmission(I2C_RTC_ADDRESS);
 		_Wire.write(REG_TIME_SECONDS);
@@ -217,6 +207,8 @@ void DS3231::writeReg(uint8_t control, uint8_t reg)
 // the temperature as a floating-point value
 float DS3231::getTemperature()
 {
+	if (!bOnline) return -1.0;
+	
 	int8_t tMSB, tLSB;
 
 	// temp registers (11h-12h) get updated automatically every 64s
@@ -241,8 +233,10 @@ float DS3231::getTemperature()
 // 1 = 1.024 kHz
 // 2 = 4.096 kHz
 // 3 = 8.192 kHz (Default if frequency byte is out of range)
-void DS3231::enableOscillator(bool bOn, bool battery, uint8_t frequency)
+bool DS3231::enableOscillator(bool bOn, bool battery, uint8_t frequency)
 {
+	if (!bOnline) return false;
+
 	if (frequency > 3) frequency = 3;
 
 	// read control byte in, but zero out current state of RS2 and RS1
@@ -273,11 +267,15 @@ void DS3231::enableOscillator(bool bOn, bool battery, uint8_t frequency)
 
 	// write the control bits
 	writeReg(contrByte, REG_CONTROL);
+
+	return true;
 }
 
 
-void DS3231::enable32kHzOutput(bool bOn)
+bool DS3231::enable32kHzOutput(bool bOn)
 {
+	if (!bOnline) return false;
+	
 	// turn 32kHz pin on or off
 	uint8_t contrByte = readReg(REG_CONTROL_STATUS);
 		if (bOn)
@@ -290,12 +288,16 @@ void DS3231::enable32kHzOutput(bool bOn)
 			contrByte = contrByte & ~BIT_EN32KHZ;
 		}
 	writeReg(contrByte, REG_CONTROL_STATUS);
+
+	return true;
 }
 
 // Returns false if the oscillator has been off for some reason.
 // If this is the case, the time is probably not correct.
 bool DS3231::oscillatorCheck()
 {
+	if (!bOnline) return false;
+
 	uint8_t contrByte = readReg(REG_CONTROL_STATUS);
 
 	if (contrByte & BIT_OSF)
@@ -306,3 +308,18 @@ bool DS3231::oscillatorCheck()
 	return true;
 }
 
+
+// 7 = Sunday
+// 1 = Monday
+// 2 = Tuesday
+// 3 = Wednesday
+// 4 = Thursday
+// 5 = Friday
+// 6 = Saturday
+uint8_t DS3231::dayOfTheWeek(uint16_t y, uint8_t m, uint8_t d)
+{
+	uint32_t day = date2days(y, m, d);
+	day = (day + 6) % 7;
+
+	return (d == 0) ? 7 : day;
+}
