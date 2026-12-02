@@ -231,24 +231,17 @@ void loop()
 		{
 			pangeksavitStatus.strRTCdateTime = rtc.GetTime();
 
-				if (strRTCdateTime.empty())
-					Serial.println("Date time: read failed");
-				else
-					Serial.printf("Date time: %s\n", pangeksavitStatus.strRTCdateTime);
+				Serial.printf("Date time: %s\n", pangeksavitStatus.strRTCdateTime);
 
 			pangeksavitStatus.fRTCtemperature = rtc.getTemperature();
 
-				if (pangeksavitStatus.fRTCtemperature == -1.0)
-					Serial.println("Temperature: read failed");
-				else
-					Serial.printf("Temperature: %f\n", pangeksavitStatus.fRTCtemperature);
+				Serial.printf("Temperature: %f\n", pangeksavitStatus.fRTCtemperature);
 
 			pangeksavitStatus.fADCVoltage = adc.readVoltageDifferential(ADS1115_AIN0, ADS1115_AIN1);
 
-				if (isnan(pangeksavitStatus.fADCVoltage))
-					Serial.println("Voltage: read failed");
-				else
-					Serial.printf("Voltage: %f\n", pangeksavitStatus.fADCVoltage);
+				Serial.printf("Voltage: %f\n", pangeksavitStatus.fADCVoltage);
+
+			// Analyze voltage range to select the right vit gain
 
 			if (pangeksavitStatus.fADCVoltage >= UPPER_THRESHOLD_MV)
 			{

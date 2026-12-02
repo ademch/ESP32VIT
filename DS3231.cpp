@@ -134,7 +134,7 @@ bool DS3231::SetTime(const char* date_time)
 // Format is "dd Mmm yyyy Dow hh:mm:ss"
 std::string DS3231::GetTime()
 {
-	if (!bOnline) return "";
+	if (!bOnline) return "01 Jan 2000 Sat 10:00:00";
 	
 	// Set address pointer to 00h
 	_Wire.beginTransmission(I2C_RTC_ADDRESS);
@@ -207,7 +207,7 @@ void DS3231::writeReg(uint8_t control, uint8_t reg)
 // the temperature as a floating-point value
 float DS3231::getTemperature()
 {
-	if (!bOnline) return -1.0;
+	if (!bOnline) return NAN;
 	
 	int8_t tMSB, tLSB;
 

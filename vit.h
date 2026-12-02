@@ -39,9 +39,9 @@
 	struct PANGEKSAVITStatus
 	{
 		bool        bMonitoringInProgress = false;
-		std::string strRTCdateTime		  = "";
-		float       fRTCtemperature		  = -1.0;
-		float       fADCVoltage			  = -1.0;
+		std::string strRTCdateTime		  = "01 Jan 2000 Sat 10:00:00";			// dd Mmm yyyy Dow hh:mm:ss
+		float       fRTCtemperature		  = NAN;
+		float       fADCVoltage			  = NAN;
 		VIT_GAIN    vit_gain			  = X0;
 		bool		bSDcardPresent		  = false;
 	};
