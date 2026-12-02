@@ -260,7 +260,7 @@ async function queryServerStatus()
                 $('setTimeRow').hidden     = false;
             }
 
-            $('temperature').textContent   = fTemperature.toFixed(2);
+            $('temperature').textContent   = fTemperature.toFixed(2) + " \u00B0C";
         }
         else
         {
@@ -290,7 +290,7 @@ async function queryServerStatus()
     }
     catch (error)
     {
-        console.error("Time query failed:", error);
+        console.error("Status query failed:", error);
         return false;
     }
 }
