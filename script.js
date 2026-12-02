@@ -4,16 +4,133 @@ const $ = (id) => document.getElementById(id);
 var baseHost  = document.location.origin;
 
 
-$('startButton').addEventListener("click", () => {
+$('startButton').addEventListener("click", async () => {
     
     if ( !confirm("Are you sure you want to start monitoring?") ) return;
 
-    console.log("Start Monitoring");
+    try
+    {
+        const response = await fetch(`${baseHost}/status`, {  method: "GET",
+                                                              cache: "no-store"
+                                                           });
+
+        if (!response.ok)
+            throw new Error(`HTTP error: ${response.status}`);
+
+        const status = await response.json();
+
+        console.log(status);
+
+        // Access individual fields
+        const bMonitoringInProgress = status.VIT_monitoringInProgress === 1;
+        const bRTConline            = status.RTC_bOnline === 1;
+        const bRTCtimeIsGood        = status.RTC_bTimeIsGood === 1;
+        const bADSonline            = status.ADS_bOnline;
+        const bSDcardPresent        = status.bSDcardPresent === 1;
+
+        if (bMonitoringInProgress)
+        {
+            alert("Monitoring has been already started");
+            return;
+        }
+
+        if (!bRTConline)
+        {
+            if (!confirm("Real Time chip is dead. Do you want to continue without logging?"))
+                return;
+        }
+
+        if (!bRTCtimeIsGood && bSDcardPresent)
+        {
+            alert("Setup realtime clock before starting monitoring session");
+            return;
+        }
+
+        if (!bSDcardPresent)
+        {
+            if (!confirm("SD card is not present. Do you want to continue without logging?"))
+                return;
+        }
+    }
+    catch (error)
+    {
+        console.error("Status query failed:", error);
+        return false;
+    }
+
+    console.log("Starting Monitoring...");
+
+    try
+    {
+        const response = await fetch(`${baseHost}/startMonitoring`, {  method: "POST",
+                                                                       cache: "no-store"
+                                                                    });
+
+        if (!response.ok)
+            throw new Error(`HTTP error: ${response.status}`);
+
+    }
+    catch (error)
+    {
+        console.error("Start query failed:", error);
+        return false;
+    }
+
+    console.log("done");
 });
 
-$('stopButton').addEventListener("click", () => {
-    console.log("Stop Monitoring");
+
+
+$('stopButton').addEventListener("click", async () => {
+    try
+    {
+        const response = await fetch(`${baseHost}/status`, {  method: "GET",
+                                                              cache: "no-store"
+                                                           });
+
+        if (!response.ok)
+            throw new Error(`HTTP error: ${response.status}`);
+
+        const status = await response.json();
+
+        console.log(status);
+
+        // Access individual fields
+        const bMonitoringInProgress = status.VIT_monitoringInProgress === 1;
+
+        if (!bMonitoringInProgress)
+        {
+            alert("Monitoring has not been started");
+            return;
+        }
+    }
+    catch (error)
+    {
+        console.error("Status query failed:", error);
+        return false;
+    }
+
+    console.log("Stopping Monitoring...");
+
+    try
+    {
+        const response = await fetch(`${baseHost}/stopMonitoring`, {  method: "POST",
+                                                                      cache: "no-store"
+                                                                   });
+
+        if (!response.ok)
+            throw new Error(`HTTP error: ${response.status}`);
+
+    }
+    catch (error)
+    {
+        console.error("Stop query failed:", error);
+        return false;
+    }
+
+    console.log("done");
 });
+
 
 function showCurrentTime() {
     document.getElementById("currentTimeRow").hidden = false;
@@ -40,13 +157,16 @@ function formatDateTime(date) {
 }
 
 const gainLabels = [
-    "NAN mV",
-    " mV",
-    "\u00D7 10\u207B\u00B9 mV",
-    "\u00D7 10\u207B\u00B2 mV",
-    "\u00D7 10\u207B\u00B3 mV",
-    "\u00D7 10\u207B\u2074 mV"
+    " mV",                      // 0 value corresponds to "0" calibration mode on VIT 
+    " mV",                      // 1 mV
+    "\u00D7 10\u207B\u00B9 mV", // x 10^-1 mV
+    "\u00D7 10\u207B\u00B2 mV", // x 10^-2 mV
+    "\u00D7 10\u207B\u00B3 mV", // x 10^-3 mV
+    "\u00D7 10\u207B\u2074 mV"  // x 10^-4 mV
 ];
+
+const gainScale = [1, 1, 10, 100, 1000, 10000];
+
 
 $('setTimeButton').addEventListener("click", async () => {
 
@@ -75,7 +195,8 @@ $('setTimeButton').addEventListener("click", async () => {
                                                             }
                                     );
 
-        if (!response.ok) {
+        if (!response.ok)
+        {
             throw new Error("HTTP error: " + response.status);
         }
 
@@ -84,7 +205,8 @@ $('setTimeButton').addEventListener("click", async () => {
         // Optionally refresh the displayed time.
         await queryServerTime();
     }
-    catch (error) {
+    catch (error)
+    {
         console.error("Failed to set date and time:", error);
         alert("Failed to update date and time");
     }
@@ -93,33 +215,78 @@ $('setTimeButton').addEventListener("click", async () => {
 
 let timeQueryInterval = null;
 
-async function queryServerTime()
+async function queryServerStatus()
 {
     try
     {
-        const response = await fetch(`${baseHost}/gettime`, {  method: "GET",
-                                                               cache: "no-store"
-                                                            });
+        const response = await fetch(`${baseHost}/status`, {  method: "GET",
+                                                              cache: "no-store"
+                                                           });
 
-        if (response.status == 200)
+        if (!response.ok)
+            throw new Error(`HTTP error: ${response.status}`);
+
+        const status = await response.json();
+
+        console.log(status);
+
+        // Access individual fields
+        const bMonitoringInProgress = status.VIT_monitoringInProgress === 1;
+        const iVitGain              = status.VIT_gain;
+
+        const bRTConline            = status.RTC_bOnline === 1;
+        const bRTCtimeIsGood        = status.RTC_bTimeIsGood === 1;
+        const strRTCdateTime        = status.RTC_strDateTime;
+        const fTemperature          = status.RTC_fTemperature;
+
+        const bADSonline            = status.ADS_bOnline;
+        const fADSvoltage           = status.ADS_fVoltage;
+
+        const bSDcardPresent        = status.bSDcardPresent === 1;
+
+
+        if (bRTConline)
         {
-            const dateTime = await response.text();
-            $('currentTimeText').textContent = dateTime;
+            if (bRTCtimeIsGood)
+            {
+                $('currentTimeText').textContent = strRTCdateTime;
 
-            showCurrentTime();
+                $('currentTimeRow').hidden = false;
+                $('setTimeRow').hidden     = true;
+            }
+            else
+            {
+                $('currentTimeRow').hidden = true;
+                $('setTimeRow').hidden     = false;
+            }
 
-            return true;
-        }
-        else if (response.status == 503)
-        {
-            showTimeSelection();
-            return false;
+            $('temperature').textContent   = fTemperature.toFixed(2);
         }
         else
         {
-            throw new Error("Server returned " + response.status);
+            $('currentTimeRow').hidden = true;
+            $('setTimeRow').hidden     = true;
         }
 
+        if (bADSonline)
+        {
+            $('startButton').disabled = false;
+            $('stopButton').disabled  = false;
+
+            if (bMonitoringInProgress)
+            {
+                const fADSVoltageScaled = fADSvoltage * gainScale[iVitGain];
+
+                $('voltage').textContent = fADSVoltageScaled.toFixed(2) + gainLabels[iVitGain];
+            }
+        }
+        else
+        {
+            $('startButton').disabled = true;
+            $('stopButton').disabled  = true;
+        }
+
+        return true;
     }
     catch (error)
     {
@@ -128,58 +295,18 @@ async function queryServerTime()
     }
 }
 
-async function queryServerVoltage()
-{
-    try
-    {
-        const response = await fetch(`${baseHost}/getvoltage`, {  method: "GET",
-                                                                  cache: "no-store"
-                                                               });
-
-        if (response.status == 200)
-        {
-            const strVoltage = await response.text();
-            $('voltage').textContent = strVoltage;
-
-            return true;
-        }
-        else if (response.status == 503)
-        {
-            $('voltage').textContent = "Current: ADS unavailable";
-            $('vacuum').textContent  = "Vacuum: unknown";
-            return false;
-        }
-        else
-        {
-            throw new Error("Server returned " + response.status);
-        }
-
-    }
-    catch (error)
-    {
-        console.error("Voltage query failed:", error);
-        return false;
-    }
-}
 
 
 async function ONinitialize()
 {
-    const successTime = await queryServerTime();
+    const success = await queryServerStatus();
 
-    if (successTime)
+    if (success)
     {
-        // Update time every second
+        // Update GUI every second
         timeQueryInterval = setInterval(queryServerTime, 1000);
     }
 
-    const successVoltage = await queryServerVoltage();
-
-    if (successVoltage)
-    {
-        // Update time every second
-        timeQueryInterval = setInterval(queryServerVoltage, 1000);
-    }
 }
 
 // Query server when page has loaded

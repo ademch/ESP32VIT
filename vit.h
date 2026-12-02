@@ -36,14 +36,14 @@
 	constexpr float LOWER_THRESHOLD_MV = UPPER_THRESHOLD_MV / GAIN_STEP - HYSTERESIS_MV / GAIN_STEP; // 0.8 mV
 
 
-	struct VITStatus
+	struct PANGEKSAVITStatus
 	{
 		bool        bMonitoringInProgress = false;
 		std::string strRTCdateTime		  = "";
 		float       fRTCtemperature		  = -1.0;
 		float       fADCVoltage			  = -1.0;
-		VIT_GAIN    gain				  = X0;
-
+		VIT_GAIN    vit_gain			  = X0;
+		bool		bSDcardPresent		  = false;
 	};
 
 

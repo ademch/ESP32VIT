@@ -19,7 +19,7 @@
 
 extern DS3231  rtc;
 extern ADS1115 adc;
-extern VITStatus vitStatus;
+extern PANGEKSAVITStatus pangeksavitStatus;
 
 extern SemaphoreHandle_t vitMutex;
 
@@ -97,12 +97,12 @@ static esp_err_t settime_handler(httpd_req_t *req)
 	return ESP_OK;
 }
 
-// GET /startMonitoring
+// POST /startMonitoring
 static esp_err_t startMonitoring_handler(httpd_req_t* req)
 {
 	xSemaphoreTake(vitMutex, portMAX_DELAY);
 
-		vitStatus.bMonitoringInProgress = true;
+		pangeksavitStatus.bMonitoringInProgress = true;
 	
 		SetVITGain(VIT_GAIN_X1);
 
@@ -113,12 +113,12 @@ static esp_err_t startMonitoring_handler(httpd_req_t* req)
 	return ESP_OK;
 }
 
-// GET /stopMonitoring
+// POST /stopMonitoring
 static esp_err_t stopMonitoring_handler(httpd_req_t* req)
 {
 	xSemaphoreTake(vitMutex, portMAX_DELAY);
 
-		vitStatus.bMonitoringInProgress = false;
+		pangeksavitStatus.bMonitoringInProgress = false;
 
 		SetVITGain(VIT_GAIN_X0);
 
@@ -137,14 +137,15 @@ static esp_err_t status_handler(httpd_req_t *req)
 		char *p = json_response;
 		*p++ = '{';
 
-		p += sprintf(p, "\"VIT_monitoringInProgress\":%d,", (int)vitStatus.bMonitoringInProgress);
-		p += sprintf(p, "\"VIT_gain\":%d,",					(int)vitStatus.gain);
+		p += sprintf(p, "\"VIT_monitoringInProgress\":%d,", (int)pangeksavitStatus.bMonitoringInProgress);
+		p += sprintf(p, "\"VIT_gain\":%d,",					(int)pangeksavitStatus.vit_gain);
+		p += sprintf(p, "\"SD_bPresent\":%d,",				(int)pangeksavitStatus.bSDcardPresent);
 		p += sprintf(p, "\"RTC_bOnline\":%d,",				(int)rtc.bOnline);
 		p += sprintf(p, "\"RTC_bTimeIsGood\":%d,",			(int)rtc.bTimeIsGood);
-		p += sprintf(p, "\"RTC_fTemperature\":%f,",			vitStatus.fRTCtemperature);
-		p += sprintf(p, "\"RTC_strDateTime\":%s,",			vitStatus.strRTCdateTime);
+		p += sprintf(p, "\"RTC_fTemperature\":%f,",			pangeksavitStatus.fRTCtemperature);
+		p += sprintf(p, "\"RTC_strDateTime\":%s,",			pangeksavitStatus.strRTCdateTime);
 		p += sprintf(p, "\"ADS_bOnline\":%d,",				(int)adc.bOnline);
-		p += sprintf(p, "\"ADS_fVoltage\":%f",				vitStatus.fADCVoltage);
+		p += sprintf(p, "\"ADS_fVoltage\":%f",				pangeksavitStatus.fADCVoltage);
 
 		*p++ = '}';
 		*p++ = 0;		// end of the string
@@ -193,7 +194,7 @@ void startControlServer()
 
 	httpd_uri_t ctrl_startMonitoring_uri = {
 		.uri = "/startmonitoring",
-		.method = HTTP_GET,
+		.method = HTTP_POST,
 		.handler = startMonitoring_handler,
 		.user_ctx = NULL
 #ifdef CONFIG_HTTPD_WS_SUPPORT
@@ -206,7 +207,7 @@ void startControlServer()
 
 	httpd_uri_t ctrl_stopMonitoring_uri = {
 		.uri = "/stopmonitoring",
-		.method = HTTP_GET,
+		.method = HTTP_POST,
 		.handler = stopMonitoring_handler,
 		.user_ctx = NULL
 #ifdef CONFIG_HTTPD_WS_SUPPORT

@@ -22,7 +22,7 @@ const char *password    =
 const char *ap_ssid     = "ESP32VIT_AP";
 const char *ap_password = "12345678";
 
-VITStatus vitStatus;
+PANGEKSAVITStatus pangeksavitStatus;
 
 SemaphoreHandle_t vitMutex = nullptr;
 
@@ -59,7 +59,6 @@ bool i2cDevicePresent(uint8_t address)
 DS3231  rtc;
 ADS1115 adc;
 
-bool sdInitialized = false;
 
 
 void SetGPIOStateLowHiZ(uint8_t pin, uint16_t state)
@@ -86,7 +85,7 @@ void SetVITGain(VIT_GAIN gain)
         SetGPIOStateLowHiZ(RELAY_PINS[i], RELAY_STATES[gain][i]);
     }
 
-	vitStatus.gain = gain;
+	pangeksavitStatus.vit_gain = gain;
 }
 
 
@@ -151,10 +150,9 @@ void setup()
 		{
 			digitalWrite(LED_AMBER_GPIO_NUM, HIGH);
 			Serial.println("fail");
-			return;
 		}
 
-		sdInitialized = true;
+		pangeksavitStatus.bSDcardPresent = true;
 
 	Serial.println("success");
 
@@ -229,45 +227,45 @@ void loop()
 {
 	xSemaphoreTake(vitMutex, portMAX_DELAY);
 
-		if (vitStatus.bMonitoringInProgress)
+		if (pangeksavitStatus.bMonitoringInProgress)
 		{
-			vitStatus.strRTCdateTime = rtc.GetTime();
+			pangeksavitStatus.strRTCdateTime = rtc.GetTime();
 
 				if (strRTCdateTime.empty())
 					Serial.println("Date time: read failed");
 				else
-					Serial.printf("Date time: %s\n", vitStatus.strRTCdateTime);
+					Serial.printf("Date time: %s\n", pangeksavitStatus.strRTCdateTime);
 
-			vitStatus.fRTCtemperature = rtc.getTemperature();
+			pangeksavitStatus.fRTCtemperature = rtc.getTemperature();
 
-				if (vitStatus.fRTCtemperature == -1.0)
+				if (pangeksavitStatus.fRTCtemperature == -1.0)
 					Serial.println("Temperature: read failed");
 				else
-					Serial.printf("Temperature: %f\n", vitStatus.fRTCtemperature);
+					Serial.printf("Temperature: %f\n", pangeksavitStatus.fRTCtemperature);
 
-			vitStatus.fADCVoltage = adc.readVoltageDifferential(ADS1115_AIN0, ADS1115_AIN1);
+			pangeksavitStatus.fADCVoltage = adc.readVoltageDifferential(ADS1115_AIN0, ADS1115_AIN1);
 
-				if (isnan(vitStatus.fADCVoltage))
+				if (isnan(pangeksavitStatus.fADCVoltage))
 					Serial.println("Voltage: read failed");
 				else
-					Serial.printf("Voltage: %f\n", vitStatus.fADCVoltage);
+					Serial.printf("Voltage: %f\n", pangeksavitStatus.fADCVoltage);
 
-			if (vitStatus.fADCVoltage >= UPPER_THRESHOLD_MV)
+			if (pangeksavitStatus.fADCVoltage >= UPPER_THRESHOLD_MV)
 			{
 				// Approaching the upper measurement limit: decrease gain coefficient
-				if (vit_gain < VIT_GAIN_X0_0001)
+				if (pangeksavitStatus.vit_gain < VIT_GAIN_X0_0001)
 				{
-					vit_gain++;
-					SetVITGain(vitStatus.gain);
+					pangeksavitStatus.vit_gain++;
+					SetVITGain(pangeksavitStatus.vit_gain);
 				}
 			}
-			else if (vitStatus.fADCVoltage <= LOWER_THRESHOLD_MV)
+			else if (pangeksavitStatus.fADCVoltage <= LOWER_THRESHOLD_MV)
 			{
 				// Signal is close to zero: increase gain coefficient
-				if (vit_gain > VIT_GAIN_X1)
+				if (pangeksavitStatus.vit_gain > VIT_GAIN_X1)
 				{
-					vit_gain--;
-					SetVITGain(vitStatus.gain);
+					pangeksavitStatus.vit_gain--;
+					SetVITGain(pangeksavitStatus.vit_gain);
 				}
 			}
 		}
