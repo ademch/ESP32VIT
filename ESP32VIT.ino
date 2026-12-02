@@ -265,6 +265,24 @@ void loop()
 
 	xSemaphoreGive(vitMutex);
 
+	if (pangeksavitStatus.bSDcardPresent)
+	{
+		char buffer[128];
+
+		snprintf(buffer, sizeof(buffer), "%s\t%.2f\t%.4f\n",
+							             pangeksavitStatus.strRTCdateTime.c_str(),
+										 pangeksavitStatus.fRTCtemperature,
+										 pangeksavitStatus.fADCVoltage);
+
+		File logFile = SD.open("/VIT_log.txt", FILE_APPEND);
+
+		if (logFile)
+		{
+			logFile.print(buffer);
+			logFile.close();
+		}
+	}
+
     delay(1000);
 
 }
