@@ -15,9 +15,13 @@
 #include "sdkconfig.h"
 #include "httpd_firmware.h"
 #include "Arduino.h"
+#include "vit.h"
 
 extern DS3231  rtc;
 extern ADS1115 adc;
+extern VITStatus vitStatus;
+
+extern SemaphoreHandle_t vitMutex;
 
 httpd_handle_t control_httpd = NULL;
 
@@ -93,43 +97,39 @@ static esp_err_t settime_handler(httpd_req_t *req)
 	return ESP_OK;
 }
 
-//// GET /gettime
-//static esp_err_t gettime_handler(httpd_req_t* req)
-//{
-//	std::string date_time = rtc.GetTime();
-//
-//	if (date_time.empty())
-//	{
-//		httpd_resp_send_err(req, HTTPD_503_SERVICE_UNAVAILABLE, "RTC unavailable");
-//		return ESP_OK;
-//	}
-//
-//	httpd_resp_set_type(req, "text/plain");
-//	httpd_resp_sendstr(req, date_time.c_str());
-//
-//	return ESP_OK;
-//}
-//
-//
-//// GET /getvoltage
-//static esp_err_t getvoltage_handler(httpd_req_t* req)
-//{
-//	float fVoltage = adc.readVoltageDifferential(ADS1115_AIN0, ADS1115_AIN1);
-//	if (isnan(fVoltage))
-//	{
-//		httpd_resp_send_err(req, HTTPD_503_SERVICE_UNAVAILABLE, "ADS unavailable");
-//		Serial.println("Read failed");
-//		return ESP_OK;
-//	}
-//
-//	char str_vdd[10];
-//	snprintf(str_vdd, 10, "%.2f", fVoltage);
-//
-//	httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
-//	return httpd_resp_send(req, (const char*)str_vdd, strlen(str_vdd));
-//}
+// GET /startMonitoring
+static esp_err_t startMonitoring_handler(httpd_req_t* req)
+{
+	xSemaphoreTake(vitMutex, portMAX_DELAY);
 
+		vitStatus.bMonitoringInProgress = true;
+	
+		SetVITGain(VIT_GAIN_X1);
 
+	xSemaphoreGive(vitMutex);
+
+	httpd_resp_sendstr(req, "OK");
+
+	return ESP_OK;
+}
+
+// GET /stopMonitoring
+static esp_err_t stopMonitoring_handler(httpd_req_t* req)
+{
+	xSemaphoreTake(vitMutex, portMAX_DELAY);
+
+		vitStatus.bMonitoringInProgress = false;
+
+		SetVITGain(VIT_GAIN_X0);
+
+	xSemaphoreGive(vitMutex);
+
+	httpd_resp_sendstr(req, "OK");
+
+	return ESP_OK;
+}
+
+// GET /status
 static esp_err_t status_handler(httpd_req_t *req)
 {
 	char* json_response = (char*)ps_malloc(2048);
@@ -137,13 +137,14 @@ static esp_err_t status_handler(httpd_req_t *req)
 		char *p = json_response;
 		*p++ = '{';
 
-		p += sprintf(p, "\"RTC_bOnline\":%d,",      (int)rtc.bOnline);
-		p += sprintf(p, "\"RTC_bTimeIsGood\":%d,",  (int)rtc.bTimeIsGood);
-		p += sprintf(p, "\"RTC_fTemperature\":%f,", fRTCtemperature);
-		p += sprintf(p, "\"RTC_strDateTime\":%s,",  strRTCdateTime);
-		p += sprintf(p, "\"ADS_bOnline\":%d,",      (int)adc.bOnline);
-		p += sprintf(p, "\"ADS_fVoltage\":%f,",		fADCVoltage);
-		p += sprintf(p, "\"VIT_stage\":%d",			vit_stage);
+		p += sprintf(p, "\"VIT_monitoringInProgress\":%d,", (int)vitStatus.bMonitoringInProgress);
+		p += sprintf(p, "\"VIT_gain\":%d,",					(int)vitStatus.gain);
+		p += sprintf(p, "\"RTC_bOnline\":%d,",				(int)rtc.bOnline);
+		p += sprintf(p, "\"RTC_bTimeIsGood\":%d,",			(int)rtc.bTimeIsGood);
+		p += sprintf(p, "\"RTC_fTemperature\":%f,",			vitStatus.fRTCtemperature);
+		p += sprintf(p, "\"RTC_strDateTime\":%s,",			vitStatus.strRTCdateTime);
+		p += sprintf(p, "\"ADS_bOnline\":%d,",				(int)adc.bOnline);
+		p += sprintf(p, "\"ADS_fVoltage\":%f",				vitStatus.fADCVoltage);
 
 		*p++ = '}';
 		*p++ = 0;		// end of the string
@@ -158,7 +159,7 @@ static esp_err_t status_handler(httpd_req_t *req)
 	return res;
 }
 
-
+// GET /reboot
 esp_err_t reboot_handler(httpd_req_t *req)
 {
 	log_i("Reboot request received");
@@ -172,7 +173,7 @@ esp_err_t reboot_handler(httpd_req_t *req)
 
 //=============================================================================
 
-void startControlAndStreamServers()
+void startControlServer()
 {
 	httpd_config_t config = HTTPD_DEFAULT_CONFIG();
 	config.max_uri_handlers = 14;
@@ -190,10 +191,23 @@ void startControlAndStreamServers()
 #endif
 	};
 
-	httpd_uri_t ctrl_gettime_uri = {
-		.uri = "/gettime",
+	httpd_uri_t ctrl_startMonitoring_uri = {
+		.uri = "/startmonitoring",
 		.method = HTTP_GET,
-		.handler = gettime_handler,
+		.handler = startMonitoring_handler,
+		.user_ctx = NULL
+#ifdef CONFIG_HTTPD_WS_SUPPORT
+		,
+		.is_websocket = true,
+		.handle_ws_control_frames = false,
+		.supported_subprotocol = NULL
+#endif
+	};
+
+	httpd_uri_t ctrl_stopMonitoring_uri = {
+		.uri = "/stopmonitoring",
+		.method = HTTP_GET,
+		.handler = stopMonitoring_handler,
 		.user_ctx = NULL
 #ifdef CONFIG_HTTPD_WS_SUPPORT
 		,
@@ -216,10 +230,10 @@ void startControlAndStreamServers()
 #endif
 	};
 
-	httpd_uri_t ctrl_getvoltage_uri = {
-		.uri = "/getvoltage",
+	httpd_uri_t ctrl_status_uri = {
+		.uri = "/status",
 		.method = HTTP_GET,
-		.handler = getvoltage_handler,
+		.handler = status_handler,
 		.user_ctx = NULL
 #ifdef CONFIG_HTTPD_WS_SUPPORT
 		,
@@ -272,12 +286,13 @@ void startControlAndStreamServers()
 	if (httpd_start(&control_httpd, &config) == ESP_OK)
 	{
 		httpd_register_uri_handler(control_httpd, &ctrl_index_uri);
-		httpd_register_uri_handler(control_httpd, &ctrl_gettime_uri);
-		httpd_register_uri_handler(control_httpd, &ctrl_settime_uri);
-		httpd_register_uri_handler(control_httpd, &ctrl_getvoltage_uri);
-
 		httpd_register_uri_handler(control_httpd, &ctrl_uploadserver_uri);
 		httpd_register_uri_handler(control_httpd, &ctrl_reboot_uri);
+
+		httpd_register_uri_handler(control_httpd, &ctrl_settime_uri);
+		httpd_register_uri_handler(control_httpd, &ctrl_startMonitoring_uri);
+		httpd_register_uri_handler(control_httpd, &ctrl_stopMonitoring_uri);
+		httpd_register_uri_handler(control_httpd, &ctrl_status_uri);
 	}
 }
 

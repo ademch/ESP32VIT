@@ -1,4 +1,7 @@
 
+#ifndef VIT_H
+#define VIT_H
+
 	enum VIT_GAIN
 	{
 		VIT_GAIN_X0 = 0,
@@ -8,6 +11,18 @@
 		VIT_GAIN_X0_001,
 		VIT_GAIN_X0_0001
 	};
+
+	constexpr const char* gainLabels[6] =
+	{
+		"NAN mV",
+		" mV",
+		"\xC3\x97 10\xE2\x81\xBB\xC2\xB9 mV",	// x 10^-1 mV
+		"\xC3\x97 10\xE2\x81\xBB\xC2\xB2 mV",	// x 10^-2 mV
+		"\xC3\x97 10\xE2\x81\xBB\xC2\xB3 mV",	// x 10^-3 mV
+		"\xC3\x97 10\xE2\x81\xBB\xC2\xB4 mV"	// x 10^-4 mV
+	};
+
+
 
 	constexpr float MAX_RANGE_MV  = 10.0f;
 	constexpr float HYSTERESIS_MV = 1.0f;
@@ -19,3 +34,17 @@
 	// Switch to higher gain when the signal is sufficiently low.
 	// 0.8 mV corresponds to 8 mV in the preceding gain range.
 	constexpr float LOWER_THRESHOLD_MV = UPPER_THRESHOLD_MV / GAIN_STEP - HYSTERESIS_MV / GAIN_STEP; // 0.8 mV
+
+
+	struct VITStatus
+	{
+		bool        bMonitoringInProgress = false;
+		std::string strRTCdateTime		  = "";
+		float       fRTCtemperature		  = -1.0;
+		float       fADCVoltage			  = -1.0;
+		VIT_GAIN    gain				  = X0;
+
+	};
+
+
+#endif

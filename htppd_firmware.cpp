@@ -85,7 +85,6 @@ esp_err_t index_handler(httpd_req_t *req)
 	return httpd_resp_send_chunk(req, NULL, 0);
 }
 
-
 // POST /uploadserver
 esp_err_t uploadserver_handler(httpd_req_t *req)
 {

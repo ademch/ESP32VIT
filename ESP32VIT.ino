@@ -5,6 +5,7 @@
 #include "pinsConfig.h"
 #include "DS3231.h"
 #include "ADS1115.h"
+#include "vit.h"
 
 // https://github.com/espressif/arduino-esp32/blob/master/libraries/SD/examples/SD_Test/SD_Test.ino
 #include <SD.h>
@@ -21,13 +22,9 @@ const char *password    =
 const char *ap_ssid     = "ESP32VIT_AP";
 const char *ap_password = "12345678";
 
+VITStatus vitStatus;
 
-VIT_STAGE vit_stage           = VIT_STAGE_ZERO;
-VIT_GAIN  vit_gain            = X0;
-bool bVITmonitoringInProgress = false;
-float fADCVoltage			  = -1.0;
-std::string strRTCdateTime    = "";
-float fRTCtemperature		  = -1.0;
+SemaphoreHandle_t vitMutex = nullptr;
 
 // Callback when station connects
 void onClientConnected(WiFiEvent_t event, WiFiEventInfo_t info)
@@ -88,6 +85,8 @@ void SetVITGain(VIT_GAIN gain)
     {
         SetGPIOStateLowHiZ(RELAY_PINS[i], RELAY_STATES[gain][i]);
     }
+
+	vitStatus.gain = gain;
 }
 
 
@@ -211,7 +210,9 @@ void setup()
 
   Serial.println("Launching http servers...");
 
-	//startControlAndStreamServers();
+	vitMutex = xSemaphoreCreateMutex();
+
+	startControlServer();
 
   Serial.println("success");
 
@@ -226,48 +227,52 @@ void setup()
 
 void loop()
 {
-	if (bVITmonitoringInProgress)
-	{
-		strRTCdateTime = rtc.GetTime();
+	xSemaphoreTake(vitMutex, portMAX_DELAY);
 
-			if (strRTCdateTime.empty())
-				Serial.println("Date time: read failed");
-			else
-				Serial.printf("Date time: %s\n", strRTCdateTime);
-
-		fRTCtemperature = rtc.getTemperature();
-
-			if (fRTCtemperature == -1.0)
-				Serial.println("Temperature: read failed");
-			else
-				Serial.printf("Temperature: %f\n", fRTCtemperature);
-
-		fADCVoltage = adc.readVoltageDifferential(ADS1115_AIN0, ADS1115_AIN1);
-
-			if (isnan(fADCVoltage))
-				Serial.println("Voltage: read failed");
-			else
-				Serial.printf("Voltage: %f\n", fVoltage);
-
-		if (measuredVoltage_mV >= UPPER_THRESHOLD_MV)
+		if (vitStatus.bMonitoringInProgress)
 		{
-			// Approaching the upper measurement limit: decrease gain coefficient
-			if (vit_gain < VIT_GAIN_X0_0001)
+			vitStatus.strRTCdateTime = rtc.GetTime();
+
+				if (strRTCdateTime.empty())
+					Serial.println("Date time: read failed");
+				else
+					Serial.printf("Date time: %s\n", vitStatus.strRTCdateTime);
+
+			vitStatus.fRTCtemperature = rtc.getTemperature();
+
+				if (vitStatus.fRTCtemperature == -1.0)
+					Serial.println("Temperature: read failed");
+				else
+					Serial.printf("Temperature: %f\n", vitStatus.fRTCtemperature);
+
+			vitStatus.fADCVoltage = adc.readVoltageDifferential(ADS1115_AIN0, ADS1115_AIN1);
+
+				if (isnan(vitStatus.fADCVoltage))
+					Serial.println("Voltage: read failed");
+				else
+					Serial.printf("Voltage: %f\n", vitStatus.fADCVoltage);
+
+			if (vitStatus.fADCVoltage >= UPPER_THRESHOLD_MV)
 			{
-				vit_gain++;
-				SetVITGain(vit_gain);
+				// Approaching the upper measurement limit: decrease gain coefficient
+				if (vit_gain < VIT_GAIN_X0_0001)
+				{
+					vit_gain++;
+					SetVITGain(vitStatus.gain);
+				}
+			}
+			else if (vitStatus.fADCVoltage <= LOWER_THRESHOLD_MV)
+			{
+				// Signal is close to zero: increase gain coefficient
+				if (vit_gain > VIT_GAIN_X1)
+				{
+					vit_gain--;
+					SetVITGain(vitStatus.gain);
+				}
 			}
 		}
-		else if (measuredVoltage_mV <= LOWER_THRESHOLD_MV)
-		{
-			// Signal is close to zero: increase gain coefficient
-			if (vit_gain > VIT_GAIN_X1)
-			{
-				vit_gain--;
-				SetVITGain(vit_gain);
-			}
-		}
-	}
+
+	xSemaphoreGive(vitMutex);
 
     delay(1000);
 

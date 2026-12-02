@@ -1,4 +1,5 @@
-#pragma once
+#ifndef ADS1115_H
+#define ADS1115_H
 
 #include <Arduino.h>
 #include <Wire.h>
@@ -117,3 +118,5 @@ private:
 	ComparatorLatching _compLatching;
 	ComparatorQueue	   _compQueue;
 };
+
+#endif

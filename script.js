@@ -39,6 +39,15 @@ function formatDateTime(date) {
            );
 }
 
+const gainLabels = [
+    "NAN mV",
+    " mV",
+    "\u00D7 10\u207B\u00B9 mV",
+    "\u00D7 10\u207B\u00B2 mV",
+    "\u00D7 10\u207B\u00B3 mV",
+    "\u00D7 10\u207B\u2074 mV"
+];
+
 $('setTimeButton').addEventListener("click", async () => {
 
     const dateValue = $('selectedDate').value;
