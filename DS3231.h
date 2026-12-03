@@ -21,6 +21,7 @@ public:
 	bool bOnline;
 	bool bTimeIsGood;
 
+	static DS3231& getInstance();
 	std::string GetTime();
 	bool        SetTime(const char* date_time);
 

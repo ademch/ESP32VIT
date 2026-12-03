@@ -1,5 +1,5 @@
 
 
-const unsigned char index_ov2640_html_gz[] =
-#include "index_ov2640.html"
+const unsigned char index_html_gz[] =
+#include "index_vit.html"
 ;

@@ -61,6 +61,12 @@
     <ClCompile Include="..\..\..\AppData\Local\Arduino15\packages\esp32\hardware\esp32\3.3.0\libraries\SD\src\SD.cpp">
       <Filter>Header Files\EXTERNAL\SD</Filter>
     </ClCompile>
+    <ClCompile Include="httpd_app.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="httpd_firmware.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="__vm\.ESP32VIT.vsarduino.h">

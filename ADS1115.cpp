@@ -67,6 +67,13 @@ ADS1115::ADS1115(TwoWire &wire, uint8_t address)
 	bOnline = false;
 }
 
+// Static method returning the singleton
+ADS1115& ADS1115::getInstance()
+{
+	static ADS1115 instance;
+	return instance;
+}
+
 bool ADS1115::begin()
 {
 	if (!bOnline) return false;

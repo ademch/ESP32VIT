@@ -56,11 +56,6 @@ bool i2cDevicePresent(uint8_t address)
 	return Wire.endTransmission() == 0;
 }
 
-DS3231  rtc;
-ADS1115 adc;
-
-
-
 void SetGPIOStateLowHiZ(uint8_t pin, uint16_t state)
 {
     if (state == LOW)
@@ -114,6 +109,7 @@ void setup()
 
 	Serial.print("Connecting to DS3231 RTC...");
 
+		DS3231& rtc = DS3231::getInstance();
 		if (!i2cDevicePresent(I2C_RTC_ADDRESS))
 		{
 			digitalWrite(LED_AMBER_GPIO_NUM, HIGH);
@@ -131,6 +127,7 @@ void setup()
 
 	Serial.print("Connecting to ADS1115...");
 
+		ADS1115& adc = ADS1115::getInstance();
 		if (!i2cDevicePresent(I2C_ADS_ADDRESS))
 		{
 			digitalWrite(LED_AMBER_GPIO_NUM, HIGH);

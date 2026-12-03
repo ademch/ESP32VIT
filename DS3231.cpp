@@ -22,6 +22,9 @@
 #define BIT_EN32KHZ		   0b00001000
 
 
+static const uint8_t daysInMonth[]  = { 31,28,31,30,31,30,31,31,30,31,30,31 };
+static const char g_strMonthNames[] = "JanFebMarAprMayJunJulAugSepOctNovDec";
+static const char g_strDOWNames[]   = "MonTueWedThuFriSatSun";
 
 uint8_t dec2bcd(uint8_t val)
 {
@@ -42,17 +45,18 @@ DS3231::DS3231() : _Wire(Wire)
 	bTimeIsGood = false;
 }
 
-static const uint8_t daysInMonth[]  = { 31,28,31,30,31,30,31,31,30,31,30,31 };
-static const char g_strMonthNames[] = "JanFebMarAprMayJunJulAugSepOctNovDec";
-static const char g_strDOWNames[]   = "MonTueWedThuFriSatSun";
-
+// Static method returning the singleton
+DS3231& DS3231::getInstance()
+{
+	static DS3231 instance;
+	return instance;
+}
 
 // A year is a leap year if it is divisible by 4, except century years must be divisible by 400
 bool isLeapYear(const uint16_t y)
 {
 	// check if divisible by 4
-	if (y & 3)
-		return false;
+	if (y & 3) return false;
 
 	// divisible, perform additional checks
 	return (y % 100 || y % 400 == 0);
@@ -176,7 +180,7 @@ std::string DS3231::GetTime()
 	}
 
 	// "dd Mmm yyyy Dow hh:mm:ss"
-	char strOutBuf[128];
+	char strOutBuf[32];
 	snprintf(strOutBuf, sizeof(strOutBuf), "%02hhu %.3s %u %.3s %02hhu:%02hhu:%02hhu",
 		                                    day, g_strMonthNames + month*3, year, g_strDOWNames + dow*3, hour, min, sec);
 
@@ -228,7 +232,7 @@ float DS3231::getTemperature()
 // turns oscillator on or off. True is on, false is off.
 // If battery is true, turns on even for battery-only operation,
 // otherwise turns off if Vcc is off.
-// frequency must be 0, 1, 2, or 3.
+// frequency must be 0, 1, 2, or 3:
 // 0 = 1 Hz
 // 1 = 1.024 kHz
 // 2 = 4.096 kHz

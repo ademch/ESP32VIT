@@ -90,6 +90,8 @@
       <FileType>CppCode</FileType>
       <DeploymentContent>true</DeploymentContent>
     </ClCompile>
+    <ClCompile Include="httpd_app.cpp" />
+    <ClCompile Include="httpd_firmware.cpp" />
     <ClCompile Include="indexHTML.h">
       <FileType>CppCode</FileType>
       <DeploymentContent>true</DeploymentContent>

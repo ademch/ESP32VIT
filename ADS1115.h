@@ -70,6 +70,7 @@ public:
 
 	explicit ADS1115(TwoWire &wire = Wire, uint8_t address = I2C_ADS_ADDRESS);
 
+	static ADS1115& getInstance();
 	bool begin();
 
 	void setGain(Gain gain);
