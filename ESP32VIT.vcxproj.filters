@@ -105,6 +105,9 @@
     <ClInclude Include="..\..\..\AppData\Local\Arduino15\packages\esp32\hardware\esp32\3.3.0\libraries\SD\src\sd_defines.h">
       <Filter>Header Files\EXTERNAL\SD</Filter>
     </ClInclude>
+    <ClInclude Include="vit.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="!proto.html">

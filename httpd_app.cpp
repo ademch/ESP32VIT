@@ -16,7 +16,11 @@
 #include "httpd_firmware.h"
 #include "Arduino.h"
 #include "vit.h"
+#include "DS3231.h"
+#include "ADS1115.h"
 
+
+void SetVITGain(VIT_GAIN gain);
 extern PANGEKSAVITStatus pangeksavitStatus;
 
 extern SemaphoreHandle_t vitMutex;

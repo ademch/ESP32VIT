@@ -2,6 +2,8 @@
 #ifndef VIT_H
 #define VIT_H
 
+#include <string>
+
 	enum VIT_GAIN
 	{
 		VIT_GAIN_X0 = 0,
@@ -42,7 +44,7 @@
 		std::string strRTCdateTime		  = "01 Jan 2000 Sat 10:00:00";			// dd Mmm yyyy Dow hh:mm:ss
 		float       fRTCtemperature		  = NAN;
 		float       fADCVoltage			  = NAN;
-		VIT_GAIN    vit_gain			  = X0;
+		VIT_GAIN    vit_gain			  = VIT_GAIN_X0;
 		bool		bSDcardPresent		  = false;
 	};
 

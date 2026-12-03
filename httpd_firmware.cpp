@@ -22,7 +22,7 @@ esp_err_t index_handler(httpd_req_t *req)
 	// if file does not exist
 	if (!file || !file.available()) {
 		log_e("Failed to open file %s, sending index.html from build", pathTimestampFile);
-		return httpd_resp_send(req, (const char *)index_ov2640_html_gz, sizeof(index_ov2640_html_gz) - 1);
+		return httpd_resp_send(req, (const char *)index_html_gz, sizeof(index_html_gz) - 1);
 	}
 
 	String strSPIFFSTimestamp = file.readString();
@@ -33,7 +33,7 @@ esp_err_t index_handler(httpd_req_t *req)
 	memset(&_time, 0, sizeof(tm));
 	if (strptime(strSPIFFSTimestamp.c_str(), "%a %b %d %Y %H:%M:%S", &_time) == NULL) {
 		log_e("Failed to parse date string: %s", strSPIFFSTimestamp.c_str());
-		return httpd_resp_send(req, (const char *)index_ov2640_html_gz, sizeof(index_ov2640_html_gz) - 1);
+		return httpd_resp_send(req, (const char *)index_html_gz, sizeof(index_html_gz) - 1);
 	}
 
 	time_t tsSPIFFS = mktime(&_time);	// long
@@ -52,7 +52,7 @@ esp_err_t index_handler(httpd_req_t *req)
 	if (tsBuild > tsSPIFFS)
 	{
 		log_i("GET / request received, sending index.html from build");
-		return httpd_resp_send(req, (const char *)index_ov2640_html_gz, sizeof(index_ov2640_html_gz) - 1);
+		return httpd_resp_send(req, (const char *)index_html_gz, sizeof(index_html_gz) - 1);
 	}
 
 	// Open index file from SPIFFS
@@ -62,7 +62,7 @@ esp_err_t index_handler(httpd_req_t *req)
 	if (!file || !file.available()) {
 		log_e("Failed to open file %s, sending index.html from build", pathIndexFile);
 		file.close();
-		return httpd_resp_send(req, (const char *)index_ov2640_html_gz, sizeof(index_ov2640_html_gz) - 1);
+		return httpd_resp_send(req, (const char *)index_html_gz, sizeof(index_html_gz) - 1);
 	}
 
 	log_i("GET / request received, sending index.html from SPIFFS");
