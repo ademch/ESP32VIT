@@ -19,38 +19,6 @@ $('startButton').addEventListener("click", async () => {
 
         const status = await response.json();
 
-        console.log(status);
-
-        // Access individual fields
-        const bMonitoringInProgress = status.VIT_monitoringInProgress === 1;
-        const bRTConline            = status.RTC_bOnline === 1;
-        const bRTCtimeIsGood        = status.RTC_bTimeIsGood === 1;
-        const bADSonline            = status.ADS_bOnline;
-        const bSDcardPresent        = status.bSDcardPresent === 1;
-
-        if (bMonitoringInProgress)
-        {
-            alert("Monitoring has been already started");
-            return;
-        }
-
-        if (!bRTConline)
-        {
-            if (!confirm("Real Time chip is dead. Do you want to continue without logging?"))
-                return;
-        }
-
-        if (!bRTCtimeIsGood && bSDcardPresent)
-        {
-            alert("Setup realtime clock before starting monitoring session");
-            return;
-        }
-
-        if (!bSDcardPresent)
-        {
-            if (!confirm("SD card is not present. Do you want to continue without logging?"))
-                return;
-        }
     }
     catch (error)
     {
@@ -58,11 +26,52 @@ $('startButton').addEventListener("click", async () => {
         return false;
     }
 
+    console.log(status);
+
+    // Access individual fields
+    const bMonitoringInProgress = status.VIT_monitoringInProgress === 1;
+    const bRTConline            = status.RTC_bOnline === 1;
+    const bRTCtimeIsGood        = status.RTC_bTimeIsGood === 1;
+    const bADSonline            = status.ADS_bOnline;
+    const bSDcardPresent        = status.bSDcardPresent === 1;
+
+    if (bMonitoringInProgress)
+    {
+        alert("Monitoring has been already started");
+        return;
+    }
+
+    if (!bRTConline)
+    {
+        if (!confirm("Real Time chip is dead. Do you want to continue without logging?"))
+            return;
+    }
+
+    if (!bRTCtimeIsGood && bSDcardPresent)
+    {
+        alert("Setup realtime clock before starting monitoring session");
+        return;
+    }
+
+    if (!bSDcardPresent)
+    {
+        if (!confirm("SD card is not present. Do you want to continue without logging?"))
+            return;
+    }
+
+
     console.log("Starting Monitoring...");
+
+    $('gas-combobox').disabled = true;
+
+    const gasIdx = $('gas-combobox').selectedOptions[0].dataset.idx;
 
     try
     {
         const response = await fetch(`${baseHost}/startMonitoring`, {  method: "POST",
+                                                                       headers: {   "Content-Type": "application/x-www-form-urlencoded"
+                                                                                },
+                                                                       body: `gasIdx=${encodeURIComponent(gasIdx)}`,
                                                                        cache: "no-store"
                                                                     });
 
@@ -103,6 +112,8 @@ $('stopButton').addEventListener("click", async () => {
             alert("Monitoring has not been started");
             return;
         }
+
+        $('gas-combobox').disabled = false;
     }
     catch (error)
     {
@@ -132,15 +143,6 @@ $('stopButton').addEventListener("click", async () => {
 });
 
 
-function showCurrentTime() {
-    document.getElementById("currentTimeRow").hidden = false;
-    document.getElementById("setTimeRow").hidden     = true;
-}
-
-function showTimeSelection() {
-    document.getElementById("currentTimeRow").hidden = true;
-    document.getElementById("setTimeRow").hidden     = false;
-}
 
 function formatDateTime(date) {
     const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

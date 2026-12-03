@@ -31,6 +31,8 @@ httpd_handle_t control_httpd = NULL;
 // GET can have query string comming after ?, eg GET /search?query=esp32&lang=en
 esp_err_t parse_get(httpd_req_t *req, char **obuf)
 {
+	*obuf = NULL;
+
 	char *buf = NULL;
 
 	size_t buf_len = httpd_req_get_url_query_len(req) + 1;
@@ -56,6 +58,49 @@ esp_err_t parse_get(httpd_req_t *req, char **obuf)
 	httpd_resp_send_404(req);
 
 	return ESP_FAIL;
+}
+
+
+esp_err_t parse_post(httpd_req_t *req, char **obuf)
+{
+	*obuf = NULL;
+
+	size_t buf_len = req->content_len + 1;
+
+	if (req->content_len == 0)
+	{
+		httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Empty POST body");
+		return ESP_FAIL;
+	}
+
+	char *buf = (char *)malloc(buf_len);
+	if (!buf)
+	{
+		httpd_resp_send_500(req);
+		return ESP_FAIL;
+	}
+
+	size_t received = 0;
+	while (received < req->content_len)
+	{
+		int ret = httpd_req_recv(req,
+			buf + received,
+			req->content_len - received);
+
+		if (ret <= 0)
+		{
+			free(buf);
+			httpd_resp_send_500(req);
+			return ESP_FAIL;
+		}
+
+		received += ret;
+	}
+
+	buf[received] = '\0';
+	*obuf = buf;
+
+	return ESP_OK;
 }
 
 
@@ -104,9 +149,42 @@ static esp_err_t settime_handler(httpd_req_t *req)
 // POST /startMonitoring
 static esp_err_t startMonitoring_handler(httpd_req_t* req)
 {
+	char gasIdxStr[8];
+	char *buf = NULL;
+
+	if (parse_post(req, &buf) != ESP_OK)
+		return ESP_FAIL;
+
+	if (httpd_query_key_value(buf, "gasIdx", gasIdxStr, sizeof(gasIdxStr)) != ESP_OK)
+	{
+		free(buf);
+		httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Missing gasIdx");
+
+		return ESP_FAIL;
+	}
+
+	free(buf);
+
+	if (gasIdxStr[0] == '\0')
+	{
+		httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid gasIdx");
+		return ESP_FAIL;
+	}
+
+	int gasIdx = atoi(gasIdxStr);
+	log_i("Selected gas index: %ld", gasIdx);
+
+	if (gasIdx < 0 || gasIdx > 6)
+	{
+		httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Invalid gasIdx");
+		return ESP_FAIL;
+	}
+
+
 	xSemaphoreTake(vitMutex, portMAX_DELAY);
 
 		pangeksavitStatus.bMonitoringInProgress = true;
+		pangeksavitStatus.gasIdx = gasIdx;
 	
 		SetVITGain(VIT_GAIN_X1);
 
@@ -150,7 +228,7 @@ static esp_err_t status_handler(httpd_req_t *req)
 		p += sprintf(p, "\"RTC_bOnline\":%d,",				(int)rtc.bOnline);
 		p += sprintf(p, "\"RTC_bTimeIsGood\":%d,",			(int)rtc.bTimeIsGood);
 		p += sprintf(p, "\"RTC_fTemperature\":%f,",			pangeksavitStatus.fRTCtemperature);
-		p += sprintf(p, "\"RTC_strDateTime\":%s,",			pangeksavitStatus.strRTCdateTime);
+		p += sprintf(p, "\"RTC_strDateTime\":%s,",			pangeksavitStatus.strRTCdateTime.c_str());
 		p += sprintf(p, "\"ADS_bOnline\":%d,",				(int)adc.bOnline);
 		p += sprintf(p, "\"ADS_fVoltage\":%f",				pangeksavitStatus.fADCVoltage);
 

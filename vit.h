@@ -24,7 +24,8 @@
 		"\xC3\x97 10\xE2\x81\xBB\xC2\xB4 mV"	// x 10^-4 mV
 	};
 
-
+	constexpr const gainScale = [1, 1, 10, 100, 1000, 10000];
+	
 
 	constexpr float MAX_RANGE_MV  = 10.0f;
 	constexpr float HYSTERESIS_MV = 1.0f;
@@ -46,7 +47,12 @@
 		float       fADCVoltage			  = NAN;
 		VIT_GAIN    vit_gain			  = VIT_GAIN_X0;
 		bool		bSDcardPresent		  = false;
+		int         gasIdx                = -1;
+		int         fCurrent			  = NAN;
+		int         fPressureTorr		  = NAN;
 	};
+
+	float CalculatePressureTorr(float fCurrent, int gasIdx, int vit_gain);
 
 
 #endif

@@ -116,14 +116,21 @@ void setup()
 			Serial.println("fail");
 		}
 		else
+		{
+			Serial.println("success");
+
 			rtc.bOnline = true;
 
-		if (!rtc.oscillatorCheck())
-			Serial.println("RTC oscillator was stopped, check battery");
-		else
-			rtc.bTimeIsGood = true;
+			if (!rtc.oscillatorCheck())
+				Serial.println("RTC oscillator was stopped, check battery");
+			else
+			{
+				rtc.bTimeIsGood = true;
 
-	Serial.println("success");
+				Serial.println("RTC oscillator runs, battery OK");
+			}
+
+		}
 
 	Serial.print("Connecting to ADS1115...");
 
@@ -133,13 +140,15 @@ void setup()
 			digitalWrite(LED_AMBER_GPIO_NUM, HIGH);
 			Serial.println("fail");
 		}
+		else
+		{
+			Serial.println("success");
 
-		adc.begin();
+			adc.begin();
 
-		adc.setGain(ADS1115::Gain::GAIN_SIXTEEN);           // +/-0.256 V
-		adc.setDataRate(ADS1115::DataRate::SPS_32);
-
-	Serial.println("success");
+			adc.setGain(ADS1115::Gain::GAIN_SIXTEEN);           // +/-0.256 V
+			adc.setDataRate(ADS1115::DataRate::SPS_32);
+		}
 
 	Serial.print("Initializing SD card...");
 
@@ -201,11 +210,6 @@ void setup()
 	//Serial.printf("* SPIFFS used: %u kbytes\n", SPIFFS.usedBytes() >> 10);
 
 
-	Serial.println("Reading user calibration data from SPIFFS...");
-
-
-	Serial.println("success");
-
   Serial.println("Launching http servers...");
 
 	vitMutex = xSemaphoreCreateMutex();
@@ -225,7 +229,7 @@ void setup()
 
 void loop()
 {
-	DS3231& rtc = DS3231::getInstance();
+	DS3231& rtc  = DS3231::getInstance();
 	ADS1115& adc = ADS1115::getInstance();
 
 	xSemaphoreTake(vitMutex, portMAX_DELAY);
@@ -243,6 +247,17 @@ void loop()
 			pangeksavitStatus.fADCVoltage = adc.readVoltageDifferential(ADS1115_AIN0, ADS1115_AIN1);
 
 				Serial.printf("Voltage: %f\n", pangeksavitStatus.fADCVoltage);
+
+			pangeksavitStatus.fCurrent = pangeksavitStatus.fADCVoltage/100.0;
+
+				Serial.printf("Current: %f\n", pangeksavitStatus.fCurrent);
+
+			pangeksavitStatus.fPressureTorr = CalculatePressureTorr( pangeksavitStatus.fCurrent,
+				                                                     pangeksavitStatus.gasIdx,
+				                                                     pangeksavitStatus.vit_gain );
+
+				Serial.printf("PressureTorr: %f\n", pangeksavitStatus.fPressureTorr);
+
 
 			// Analyze voltage range to select the right vit gain
 
@@ -268,7 +283,7 @@ void loop()
 
 	xSemaphoreGive(vitMutex);
 
-	if (pangeksavitStatus.bSDcardPresent)
+	if ((pangeksavitStatus.bMonitoringInProgress && pangeksavitStatus.bSDcardPresent)
 	{
 		char buffer[128];
 
