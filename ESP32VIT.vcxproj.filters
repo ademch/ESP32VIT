@@ -116,16 +116,10 @@
     <None Include="firmware.js">
       <Filter>Source Files\HTML</Filter>
     </None>
-    <None Include="save.js">
-      <Filter>Source Files\HTML</Filter>
-    </None>
     <None Include="script.js">
       <Filter>Source Files\HTML</Filter>
     </None>
-    <None Include="scriptCaptureAndStream.js">
-      <Filter>Source Files\HTML</Filter>
-    </None>
-    <None Include="style.css">
+    <None Include="save.js">
       <Filter>Source Files\HTML</Filter>
     </None>
   </ItemGroup>

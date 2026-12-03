@@ -148,13 +148,16 @@ void setup()
 			digitalWrite(LED_AMBER_GPIO_NUM, HIGH);
 			Serial.println("fail");
 		}
+		else
+		{
+			Serial.println("success");
 
-		pangeksavitStatus.bSDcardPresent = true;
+			pangeksavitStatus.bSDcardPresent = true;
 
-	Serial.println("success");
+			Serial.printf("Total space: %llu MB\n", SD.totalBytes() / (1024UL * 1024UL));
+			Serial.printf("Used space: %llu MB\n",  SD.usedBytes()  / (1024UL * 1024UL));
+		}
 
-	Serial.printf("Total space: %llu MB\n", SD.totalBytes() / (1024UL * 1024UL));
-	Serial.printf("Used space: %llu MB\n",  SD.usedBytes()  / (1024UL * 1024UL));
 
 	if (true)
 	{
@@ -222,6 +225,9 @@ void setup()
 
 void loop()
 {
+	DS3231& rtc = DS3231::getInstance();
+	ADS1115& adc = ADS1115::getInstance();
+
 	xSemaphoreTake(vitMutex, portMAX_DELAY);
 
 		if (pangeksavitStatus.bMonitoringInProgress)

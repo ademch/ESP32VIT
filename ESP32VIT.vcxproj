@@ -119,8 +119,6 @@
     <None Include="firmware.js" />
     <None Include="save.js" />
     <None Include="script.js" />
-    <None Include="scriptCaptureAndStream.js" />
-    <None Include="style.css" />
   </ItemGroup>
   <PropertyGroup>
     <DebuggerFlavor>VisualMicroDebugger</DebuggerFlavor>

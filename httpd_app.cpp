@@ -17,8 +17,6 @@
 #include "Arduino.h"
 #include "vit.h"
 
-extern DS3231  rtc;
-extern ADS1115 adc;
 extern PANGEKSAVITStatus pangeksavitStatus;
 
 extern SemaphoreHandle_t vitMutex;
@@ -89,6 +87,8 @@ static esp_err_t settime_handler(httpd_req_t *req)
 	date_time[received] = '\0';
 
 	// Pass the received string to the DS3231 driver
+	DS3231& rtc = DS3231::getInstance();
+
 	if (rtc.SetTime(date_time))
 		httpd_resp_sendstr(req, "OK");
 	else
@@ -132,6 +132,9 @@ static esp_err_t stopMonitoring_handler(httpd_req_t* req)
 // GET /status
 static esp_err_t status_handler(httpd_req_t *req)
 {
+	DS3231& rtc = DS3231::getInstance();
+	ADS1115& adc = ADS1115::getInstance();
+	
 	char* json_response = (char*)ps_malloc(2048);
 
 		char *p = json_response;
