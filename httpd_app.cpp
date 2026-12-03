@@ -6,6 +6,8 @@
 #include "vit.h"
 #include "DS3231.h"
 #include "ADS1115.h"
+#include <SD.h>
+#include "MutexGuard.h"
 
 
 void SetVITGain(VIT_GAIN gain);
@@ -237,6 +239,44 @@ static esp_err_t status_handler(httpd_req_t *req)
 }
 
 
+
+static esp_err_t getlog(httpd_req_t *req)
+{
+	// RAII lock guard to prevent exit on exception with taken mutex
+	MutexGuard lock(sdcardMutex);
+	
+		File logFile = SD.open("/VIT_log.txt", FILE_READ);
+
+		if (!logFile)
+		{
+			httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "VIT_log.txt not found");
+			return ESP_FAIL;
+		}
+
+		httpd_resp_set_type(req, "text/plain");
+		//httpd_resp_set_hdr(req, "Content-Disposition", "attachment; filename=\"VIT_log.txt\"");
+
+		char buffer[1024];
+		size_t bytesRead;
+
+		while ((bytesRead = logFile.read((uint8_t *)buffer, sizeof(buffer))) > 0)
+		{
+			if (httpd_resp_send_chunk(req, buffer, bytesRead) != ESP_OK)
+			{
+				logFile.close();
+				httpd_resp_sendstr_chunk(req, NULL);
+				return ESP_FAIL;
+			}
+		}
+
+		logFile.close();
+
+	// Terminate the chunked response
+	httpd_resp_send_chunk(req, NULL, 0);
+
+	return ESP_OK;
+}
+
 //=============================================================================
 
 void startControlServer()
@@ -310,9 +350,9 @@ void startControlServer()
 	};
 
 	httpd_uri_t get_offsets90640_uri = {
-		.uri = "/get_offsets90640",
+		.uri = "/getlog",
 		.method = HTTP_GET,
-		.handler = mlx90640_get_offsets_handler,
+		.handler = getlog_handler,
 		.user_ctx = NULL
 #ifdef CONFIG_HTTPD_WS_SUPPORT
 		,

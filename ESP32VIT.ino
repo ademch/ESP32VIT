@@ -25,6 +25,7 @@ const char *ap_password = "12345678";
 PANGEKSAVITStatus pangeksavitStatus;
 
 SemaphoreHandle_t vitMutex = nullptr;
+SemaphoreHandle_t sdcardMutex = nullptr;
 
 // Callback when station connects
 void onClientConnected(WiFiEvent_t event, WiFiEventInfo_t info)
@@ -213,6 +214,7 @@ void setup()
   Serial.println("Launching http servers...");
 
 	vitMutex = xSemaphoreCreateMutex();
+	sdcardMutex = xSemaphoreCreateMutex();
 
 	startControlServer();
 
@@ -232,10 +234,10 @@ void loop()
 	DS3231& rtc  = DS3231::getInstance();
 	ADS1115& adc = ADS1115::getInstance();
 
-	xSemaphoreTake(vitMutex, portMAX_DELAY);
+	if (pangeksavitStatus.bMonitoringInProgress)
+	{
+		xSemaphoreTake(vitMutex, portMAX_DELAY);
 
-		if (pangeksavitStatus.bMonitoringInProgress)
-		{
 			pangeksavitStatus.strRTCdateTime = rtc.GetTime();
 
 				Serial.printf("Date time: %s\n", pangeksavitStatus.strRTCdateTime);
@@ -253,8 +255,8 @@ void loop()
 				Serial.printf("Current: %f\n", pangeksavitStatus.fCurrent);
 
 			pangeksavitStatus.fPressureTorr = CalculatePressureTorr( pangeksavitStatus.fCurrent,
-				                                                     pangeksavitStatus.gasIdx,
-				                                                     pangeksavitStatus.vit_gain );
+																		pangeksavitStatus.gasIdx,
+																		pangeksavitStatus.vit_gain );
 
 				Serial.printf("PressureTorr: %f\n", pangeksavitStatus.fPressureTorr);
 
@@ -279,26 +281,31 @@ void loop()
 					SetVITGain(pangeksavitStatus.vit_gain);
 				}
 			}
-		}
 
-	xSemaphoreGive(vitMutex);
+		xSemaphoreGive(vitMutex);
+	}
+
+
 
 	if ((pangeksavitStatus.bMonitoringInProgress && pangeksavitStatus.bSDcardPresent)
 	{
 		char buffer[128];
-
 		snprintf(buffer, sizeof(buffer), "%s\t%.2f\t%.4f\n",
 							             pangeksavitStatus.strRTCdateTime.c_str(),
 										 pangeksavitStatus.fRTCtemperature,
 										 pangeksavitStatus.fADCVoltage);
 
-		File logFile = SD.open("/VIT_log.txt", FILE_APPEND);
+		xSemaphoreTake(sdcardMutex, portMAX_DELAY);
 
-		if (logFile)
-		{
-			logFile.print(buffer);
-			logFile.close();
-		}
+			File logFile = SD.open("/VIT_log.txt", FILE_APPEND);
+
+			if (logFile)
+			{
+				logFile.print(buffer);
+				logFile.close();
+			}
+
+		xSemaphoreGive(sdcardMutex);
 	}
 
     delay(1000);
