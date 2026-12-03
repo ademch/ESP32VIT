@@ -5,5 +5,6 @@
 
 esp_err_t index_handler(httpd_req_t *req);
 esp_err_t uploadserver_handler(httpd_req_t *req);
+esp_err_t reboot_handler(httpd_req_t *req);
 
 #endif

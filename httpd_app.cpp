@@ -236,17 +236,6 @@ static esp_err_t status_handler(httpd_req_t *req)
 	return res;
 }
 
-// GET /reboot
-esp_err_t reboot_handler(httpd_req_t *req)
-{
-	log_i("Reboot request received");
-
-	httpd_resp_sendstr(req, "Rebooting...");
-
-	ESP.restart();
-
-	return ESP_OK;
-}
 
 //=============================================================================
 
