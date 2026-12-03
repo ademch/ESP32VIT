@@ -45,11 +45,11 @@
 		std::string strRTCdateTime		  = "01 Jan 2000 Sat 10:00:00";			// dd Mmm yyyy Dow hh:mm:ss
 		float       fRTCtemperature		  = NAN;
 		float       fADCVoltage			  = NAN;
+		int         fCurrent			  = NAN;
+		int         fPressureTorr		  = NAN;
 		VIT_GAIN    vit_gain			  = VIT_GAIN_X0;
 		bool		bSDcardPresent		  = false;
 		int         gasIdx                = -1;
-		int         fCurrent			  = NAN;
-		int         fPressureTorr		  = NAN;
 	};
 
 	float CalculatePressureTorr(float fCurrent, int gasIdx, int vit_gain);
