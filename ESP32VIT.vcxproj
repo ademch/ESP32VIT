@@ -84,6 +84,7 @@
       <FileType>CppCode</FileType>
       <DeploymentContent>true</DeploymentContent>
     </ClCompile>
+    <ClCompile Include="vit.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="board_config.h">
@@ -111,6 +112,7 @@
     <ClInclude Include="..\..\..\AppData\Local\Arduino15\packages\esp32\tools\esp32-arduino-libs\idf-release_v5.5-b66b5448-v1\esp32\include\soc\esp32\include\soc\soc_caps.h" />
     <ClInclude Include="ADS1115.h" />
     <ClInclude Include="DS3231.h" />
+    <ClInclude Include="MutexGuard.h" />
     <ClInclude Include="vit.h" />
     <ClInclude Include="__vm\.ESP32VIT.vsarduino.h" />
   </ItemGroup>

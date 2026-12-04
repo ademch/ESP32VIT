@@ -3,6 +3,8 @@
 #define VIT_H
 
 #include <string>
+#include <math.h>
+
 
 	enum VIT_GAIN
 	{
@@ -24,7 +26,7 @@
 		"\xC3\x97 10\xE2\x81\xBB\xC2\xB4 mV"	// x 10^-4 mV
 	};
 
-	constexpr const gainScale = [1, 1, 10, 100, 1000, 10000];
+	constexpr int gainScale[] = { 1, 1, 10, 100, 1000, 10000 };
 	
 
 	constexpr float MAX_RANGE_MV  = 10.0f;
@@ -45,8 +47,8 @@
 		std::string strRTCdateTime		  = "01 Jan 2000 Sat 10:00:00";			// dd Mmm yyyy Dow hh:mm:ss
 		float       fRTCtemperature		  = NAN;
 		float       fADCVoltage			  = NAN;
-		int         fCurrent			  = NAN;
-		int         fPressureTorr		  = NAN;
+		float       fCurrent			  = NAN;
+		float       fPressureTorr		  = NAN;
 		VIT_GAIN    vit_gain			  = VIT_GAIN_X0;
 		bool		bSDcardPresent		  = false;
 		int         gasIdx                = -1;

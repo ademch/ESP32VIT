@@ -27,6 +27,8 @@ PANGEKSAVITStatus pangeksavitStatus;
 SemaphoreHandle_t vitMutex = nullptr;
 SemaphoreHandle_t sdcardMutex = nullptr;
 
+void startControlServer();
+
 // Callback when station connects
 void onClientConnected(WiFiEvent_t event, WiFiEventInfo_t info)
 {
@@ -74,7 +76,7 @@ void SetGPIOStateLowHiZ(uint8_t pin, uint16_t state)
 
 void SetVITGain(VIT_GAIN gain)
 {
-    if (gain > X0_0001) return;
+    if (gain > VIT_GAIN_X0_0001) return;
 
     for (uint8_t i = 0; i < 4; i++)
     {
@@ -213,7 +215,7 @@ void setup()
 
   Serial.println("Launching http servers...");
 
-	vitMutex = xSemaphoreCreateMutex();
+	vitMutex    = xSemaphoreCreateMutex();
 	sdcardMutex = xSemaphoreCreateMutex();
 
 	startControlServer();
@@ -239,26 +241,21 @@ void loop()
 		xSemaphoreTake(vitMutex, portMAX_DELAY);
 
 			pangeksavitStatus.strRTCdateTime = rtc.GetTime();
-
-				Serial.printf("Date time: %s\n", pangeksavitStatus.strRTCdateTime);
+			Serial.printf("Date time: %s\n", pangeksavitStatus.strRTCdateTime.c_str());
 
 			pangeksavitStatus.fRTCtemperature = rtc.getTemperature();
-
-				Serial.printf("Temperature: %f\n", pangeksavitStatus.fRTCtemperature);
+			Serial.printf("Temperature: %f\n", pangeksavitStatus.fRTCtemperature);
 
 			pangeksavitStatus.fADCVoltage = adc.readVoltageDifferential(ADS1115_AIN0, ADS1115_AIN1);
-
-				Serial.printf("Voltage: %f\n", pangeksavitStatus.fADCVoltage);
+			Serial.printf("Voltage: %f\n", pangeksavitStatus.fADCVoltage);
 
 			pangeksavitStatus.fCurrent = pangeksavitStatus.fADCVoltage/100.0;
-
-				Serial.printf("Current: %f\n", pangeksavitStatus.fCurrent);
+			Serial.printf("Current: %f\n", pangeksavitStatus.fCurrent);
 
 			pangeksavitStatus.fPressureTorr = CalculatePressureTorr( pangeksavitStatus.fCurrent,
-																		pangeksavitStatus.gasIdx,
-																		pangeksavitStatus.vit_gain );
-
-				Serial.printf("PressureTorr: %f\n", pangeksavitStatus.fPressureTorr);
+																	 pangeksavitStatus.gasIdx,
+																	 pangeksavitStatus.vit_gain );
+			Serial.printf("PressureTorr: %f\n", pangeksavitStatus.fPressureTorr);
 
 
 			// Analyze voltage range to select the right vit gain
@@ -268,7 +265,7 @@ void loop()
 				// Approaching the upper measurement limit: decrease gain coefficient
 				if (pangeksavitStatus.vit_gain < VIT_GAIN_X0_0001)
 				{
-					pangeksavitStatus.vit_gain++;
+					pangeksavitStatus.vit_gain = static_cast<VIT_GAIN>(pangeksavitStatus.vit_gain + 1);
 					SetVITGain(pangeksavitStatus.vit_gain);
 				}
 			}
@@ -277,7 +274,7 @@ void loop()
 				// Signal is close to zero: increase gain coefficient
 				if (pangeksavitStatus.vit_gain > VIT_GAIN_X1)
 				{
-					pangeksavitStatus.vit_gain--;
+					pangeksavitStatus.vit_gain = static_cast<VIT_GAIN>(pangeksavitStatus.vit_gain - 1);
 					SetVITGain(pangeksavitStatus.vit_gain);
 				}
 			}
@@ -287,7 +284,7 @@ void loop()
 
 
 
-	if ((pangeksavitStatus.bMonitoringInProgress && pangeksavitStatus.bSDcardPresent)
+	if (pangeksavitStatus.bMonitoringInProgress && pangeksavitStatus.bSDcardPresent)
 	{
 		char buffer[128];
 		snprintf(buffer, sizeof(buffer), "%s\t%.2f\t%.4f\n",

@@ -14,6 +14,7 @@ void SetVITGain(VIT_GAIN gain);
 extern PANGEKSAVITStatus pangeksavitStatus;
 
 extern SemaphoreHandle_t vitMutex;
+extern SemaphoreHandle_t sdcardMutex;
 
 httpd_handle_t control_httpd = NULL;
 
@@ -240,7 +241,7 @@ static esp_err_t status_handler(httpd_req_t *req)
 
 
 
-static esp_err_t getlog(httpd_req_t *req)
+static esp_err_t getlog_handler(httpd_req_t *req)
 {
 	// RAII lock guard to prevent exit on exception with taken mutex
 	MutexGuard lock(sdcardMutex);
@@ -349,7 +350,7 @@ void startControlServer()
 #endif
 	};
 
-	httpd_uri_t get_offsets90640_uri = {
+	httpd_uri_t ctrl_getlog_uri = {
 		.uri = "/getlog",
 		.method = HTTP_GET,
 		.handler = getlog_handler,
@@ -399,6 +400,7 @@ void startControlServer()
 		httpd_register_uri_handler(control_httpd, &ctrl_startMonitoring_uri);
 		httpd_register_uri_handler(control_httpd, &ctrl_stopMonitoring_uri);
 		httpd_register_uri_handler(control_httpd, &ctrl_status_uri);
+		httpd_register_uri_handler(control_httpd, &ctrl_getlog_uri);
 	}
 }
 

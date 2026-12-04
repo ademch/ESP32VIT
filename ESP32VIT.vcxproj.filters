@@ -67,6 +67,9 @@
     <ClCompile Include="httpd_firmware.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="vit.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="__vm\.ESP32VIT.vsarduino.h">
@@ -106,6 +109,9 @@
       <Filter>Header Files\EXTERNAL\SD</Filter>
     </ClInclude>
     <ClInclude Include="vit.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="MutexGuard.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
