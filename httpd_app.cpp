@@ -214,9 +214,9 @@ static esp_err_t status_handler(httpd_req_t *req)
 		*p++ = '{';
 
 		p += sprintf(p, "\"VIT_monitoringInProgress\":%d,", (int)pangeksavitStatus.bMonitoringInProgress);
-		p += sprintf(p, "\"VIT_gain\":%d,",					(int)pangeksavitStatus.vit_gain);
-		p += sprintf(p, "\"VIT_fCurrent\":%f,",				pangeksavitStatus.fCurrent);
-		p += sprintf(p, "\"VIT_fPressureTorr\":%f,",		pangeksavitStatus.fPressureTorr);
+		p += sprintf(p, "\"VIT_gain\":%d,",					pangeksavitStatus.vit_gain);
+		p += sprintf(p, "\"VIT_fCurrent\":%f,",				pangeksavitStatus.fVITcurrent);
+		p += sprintf(p, "\"VIT_fPressureTorr\":%f,",		pangeksavitStatus.fVITpressureTorr);
 		p += sprintf(p, "\"VIT_gasIdx\":%d,",				pangeksavitStatus.gasIdx);
 		p += sprintf(p, "\"SD_bPresent\":%d,",				(int)pangeksavitStatus.bSDcardPresent);
 		p += sprintf(p, "\"RTC_bOnline\":%d,",				(int)rtc.bOnline);

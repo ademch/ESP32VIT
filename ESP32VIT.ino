@@ -201,32 +201,32 @@ void setup()
 	Serial.print("Mounting SPIFFS...");
 
 		// Mount SPIFFS
-		//if (!SPIFFS.begin(true)) { // true = format if failed
-		//	Serial.println("Failed to mount SPIFFS");
-		//	return;
-		//}
+		if (!SPIFFS.begin(true)) { // true = format if failed
+			Serial.println("Failed to mount SPIFFS");
+			return;
+		}
 
 	Serial.println("SPIFFS mounted successfully");
 
 	// Get total and used bytes
-	//Serial.printf("* SPIFFS partition: %u kbytes\n", SPIFFS.totalBytes() >> 10);
-	//Serial.printf("* SPIFFS used: %u kbytes\n", SPIFFS.usedBytes() >> 10);
+	Serial.printf("* SPIFFS partition: %u kbytes\n", SPIFFS.totalBytes() >> 10);
+	Serial.printf("* SPIFFS used: %u kbytes\n",      SPIFFS.usedBytes()  >> 10);
 
 
-  Serial.println("Launching http servers...");
+	Serial.println("Launching http servers...");
 
-	vitMutex    = xSemaphoreCreateMutex();
-	sdcardMutex = xSemaphoreCreateMutex();
+		vitMutex    = xSemaphoreCreateMutex();
+		sdcardMutex = xSemaphoreCreateMutex();
 
-	startControlServer();
+		startControlServer();
 
-  Serial.println("success");
+	Serial.println("success");
 
-  Serial.print("All ready! Use 'http://");
-  Serial.print(WiFi.localIP());
-  Serial.println("' to connect");
+	Serial.print("All ready! Use 'http://");
+	Serial.print(WiFi.localIP());
+	Serial.println("' to connect");
 
-  digitalWrite(LED_GREEN_GPIO_NUM, HIGH);
+	digitalWrite(LED_GREEN_GPIO_NUM, HIGH);
 }
 
 
@@ -247,19 +247,17 @@ void loop()
 			Serial.printf("Temperature: %f\n", pangeksavitStatus.fRTCtemperature);
 
 			pangeksavitStatus.fADCVoltage = adc.readVoltageDifferential(ADS1115_AIN0, ADS1115_AIN1);
-			Serial.printf("Voltage: %f\n", pangeksavitStatus.fADCVoltage);
+			Serial.printf("ADC voltage: %f\n", pangeksavitStatus.fADCVoltage);
 
-			pangeksavitStatus.fCurrent = pangeksavitStatus.fADCVoltage/100.0;
-			Serial.printf("Current: %f\n", pangeksavitStatus.fCurrent);
+			// I = (Uadc * vit_gain)/R
+			pangeksavitStatus.fVITcurrent = (pangeksavitStatus.fADCVoltage * vit_gainC[pangeksavitStatus.vit_gain]) / 100.0;
+			Serial.printf("VIT gain: %d\n", pangeksavitStatus.vit_gain);
+			Serial.printf("VIT current: %f\n", pangeksavitStatus.fVITcurrent);
 
-			pangeksavitStatus.fPressureTorr = CalculatePressureTorr( pangeksavitStatus.fCurrent,
-																	 pangeksavitStatus.gasIdx,
-																	 pangeksavitStatus.vit_gain );
-			Serial.printf("PressureTorr: %f\n", pangeksavitStatus.fPressureTorr);
+			pangeksavitStatus.fVITpressureTorr = CalculatePressureTorr( pangeksavitStatus.fVITcurrent, pangeksavitStatus.gasIdx );
+			Serial.printf("VIT pressureTorr: %f\n", pangeksavitStatus.fVITpressureTorr);
 
-
-			// Analyze voltage range to select the right vit gain
-
+			// ================= Analyze voltage range to select the right vit gain ====================
 			if (pangeksavitStatus.fADCVoltage >= UPPER_THRESHOLD_MV)
 			{
 				// Approaching the upper measurement limit: decrease gain coefficient
@@ -278,6 +276,7 @@ void loop()
 					SetVITGain(pangeksavitStatus.vit_gain);
 				}
 			}
+			// ==========================================================================================
 
 		xSemaphoreGive(vitMutex);
 	}

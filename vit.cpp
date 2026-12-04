@@ -12,11 +12,9 @@ constexpr float Cgas[] =
 	32.10f    // Xe
 };
 
-float CalculatePressureTorr(float fCurrent, int gasIdx, int vit_gain)
+float CalculatePressureTorr(float fVITcurrent, int gasIdx)
 {
 	if ((gasIdx < 0) || (gasIdx > 6)) return NAN;
 
-	if ((vit_gain < 0) || (vit_gain > 5)) return NAN;
-
-	return Cgas[gasIdx] * fCurrent * gainScale[vit_gain];
+	return Cgas[gasIdx] * fVITcurrent;
 }

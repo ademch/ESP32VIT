@@ -16,17 +16,17 @@
 		VIT_GAIN_X0_0001
 	};
 
-	constexpr const char* gainLabels[6] =
-	{
-		"NAN mV",
-		" mV",
-		"\xC3\x97 10\xE2\x81\xBB\xC2\xB9 mV",	// x 10^-1 mV
-		"\xC3\x97 10\xE2\x81\xBB\xC2\xB2 mV",	// x 10^-2 mV
-		"\xC3\x97 10\xE2\x81\xBB\xC2\xB3 mV",	// x 10^-3 mV
-		"\xC3\x97 10\xE2\x81\xBB\xC2\xB4 mV"	// x 10^-4 mV
-	};
+	//constexpr const char* gainLabels[6] =
+	//{
+	//	" mV",
+	//	" mV",
+	//	"\xC3\x97 10\xE2\x81\xBB\xC2\xB9 mV",	// x 10^-1 mV
+	//	"\xC3\x97 10\xE2\x81\xBB\xC2\xB2 mV",	// x 10^-2 mV
+	//	"\xC3\x97 10\xE2\x81\xBB\xC2\xB3 mV",	// x 10^-3 mV
+	//	"\xC3\x97 10\xE2\x81\xBB\xC2\xB4 mV"	// x 10^-4 mV
+	//};
 
-	constexpr int gainScale[] = { 1, 1, 10, 100, 1000, 10000 };
+	constexpr int vit_gainC[] = { 1, 1, 10, 100, 1000, 10000 };
 	
 
 	constexpr float MAX_RANGE_MV  = 10.0f;
@@ -46,15 +46,15 @@
 		bool        bMonitoringInProgress = false;
 		std::string strRTCdateTime		  = "01 Jan 2000 Sat 10:00:00";			// dd Mmm yyyy Dow hh:mm:ss
 		float       fRTCtemperature		  = NAN;
-		float       fADCVoltage			  = NAN;
-		float       fCurrent			  = NAN;
-		float       fPressureTorr		  = NAN;
+		float       fADCVoltage			  = NAN;	// actual reading
+		float       fVITcurrent			  = NAN;	// calculated value observing vit_gainC
+		float       fVITpressureTorr	  = NAN;	// calculated value observing vit_gainC
 		VIT_GAIN    vit_gain			  = VIT_GAIN_X0;
 		bool		bSDcardPresent		  = false;
 		int         gasIdx                = -1;
 	};
 
-	float CalculatePressureTorr(float fCurrent, int gasIdx, int vit_gain);
+	float CalculatePressureTorr(float fVITcurrent, int gasIdx);
 
 
 #endif
