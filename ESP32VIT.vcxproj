@@ -121,6 +121,7 @@
     <None Include="!proto.html" />
     <None Include="calibrate.js" />
     <None Include="firmware.js" />
+    <None Include="index_vit.html" />
     <None Include="save.js" />
     <None Include="script.js" />
   </ItemGroup>

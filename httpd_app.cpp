@@ -208,7 +208,7 @@ static esp_err_t status_handler(httpd_req_t *req)
 	DS3231& rtc = DS3231::getInstance();
 	ADS1115& adc = ADS1115::getInstance();
 	
-	char* json_response = (char*)ps_malloc(2048);
+	char* json_response = (char*)malloc(1024);
 
 		char *p = json_response;
 		*p++ = '{';
@@ -222,7 +222,7 @@ static esp_err_t status_handler(httpd_req_t *req)
 		p += sprintf(p, "\"RTC_bOnline\":%d,",				(int)rtc.bOnline);
 		p += sprintf(p, "\"RTC_bTimeIsGood\":%d,",			(int)rtc.bTimeIsGood);
 		p += sprintf(p, "\"RTC_fTemperature\":%f,",			pangeksavitStatus.fRTCtemperature);
-		p += sprintf(p, "\"RTC_strDateTime\":%s,",			pangeksavitStatus.strRTCdateTime.c_str());
+		p += sprintf(p, "\"RTC_strDateTime\":\"%s\",",		pangeksavitStatus.strRTCdateTime.c_str());
 		p += sprintf(p, "\"ADS_bOnline\":%d,",				(int)adc.bOnline);
 		p += sprintf(p, "\"ADS_fVoltage\":%f",				pangeksavitStatus.fADCVoltage);
 

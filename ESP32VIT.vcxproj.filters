@@ -134,5 +134,8 @@
     <None Include="save.js">
       <Filter>Source Files\HTML</Filter>
     </None>
+    <None Include="index_vit.html">
+      <Filter>Source Files\HTML</Filter>
+    </None>
   </ItemGroup>
 </Project>

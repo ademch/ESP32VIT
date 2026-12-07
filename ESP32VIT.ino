@@ -100,6 +100,7 @@ void SetVITGain(VIT_GAIN gain)
     }
 
 	pangeksavitStatus.vit_gain = gain;
+	Serial.printf("Setting VIT gain to: %d\n", pangeksavitStatus.vit_gain);
 }
 
 
@@ -273,6 +274,28 @@ void loop()
 			pangeksavitStatus.fVITpressureTorr = CalculatePressureTorr( pangeksavitStatus.fVITcurrent, pangeksavitStatus.gasIdx );
 			Serial.printf("VIT pressureTorr: %f\n", pangeksavitStatus.fVITpressureTorr);
 
+
+			// Save reading to SDcard
+			if (pangeksavitStatus.bSDcardPresent)
+			{
+				char buffer[128];
+				snprintf(buffer, sizeof(buffer), "%s\t%.2f\t%.4f\n",
+					pangeksavitStatus.strRTCdateTime.c_str(),
+					pangeksavitStatus.fRTCtemperature,
+					pangeksavitStatus.fADCVoltage);
+
+				xSemaphoreTake(sdcardMutex, portMAX_DELAY);
+
+					File logFile = SD.open("/VIT_log.txt", FILE_APPEND);
+					if (logFile)
+					{
+						logFile.print(buffer);
+						logFile.close();
+					}
+
+				xSemaphoreGive(sdcardMutex);
+			}
+
 			// ================= Analyze voltage range to select the right vit gain ====================
 			if (pangeksavitStatus.fADCVoltage >= UPPER_THRESHOLD_MV)
 			{
@@ -297,29 +320,6 @@ void loop()
 		xSemaphoreGive(vitMutex);
 	}
 
-
-
-	if (pangeksavitStatus.bMonitoringInProgress && pangeksavitStatus.bSDcardPresent)
-	{
-		char buffer[128];
-		snprintf(buffer, sizeof(buffer), "%s\t%.2f\t%.4f\n",
-							             pangeksavitStatus.strRTCdateTime.c_str(),
-										 pangeksavitStatus.fRTCtemperature,
-										 pangeksavitStatus.fADCVoltage);
-
-		xSemaphoreTake(sdcardMutex, portMAX_DELAY);
-
-			File logFile = SD.open("/VIT_log.txt", FILE_APPEND);
-
-			if (logFile)
-			{
-				logFile.print(buffer);
-				logFile.close();
-			}
-
-		xSemaphoreGive(sdcardMutex);
-	}
-
-    delay(1000);
+	delay(2000);
 
 }
