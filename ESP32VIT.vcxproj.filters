@@ -114,6 +114,9 @@
     <ClInclude Include="MutexGuard.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="httpd_firmware.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="!proto.html">

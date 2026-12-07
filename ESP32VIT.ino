@@ -59,18 +59,34 @@ bool i2cDevicePresent(uint8_t address)
 	return Wire.endTransmission() == 0;
 }
 
+//void SetGPIOStateLowHiZ(uint8_t pin, uint16_t state)
+//{
+	//if (state == LOW)
+	//{
+	//	digitalWrite(pin, LOW);
+	//	pinMode(pin, OUTPUT);
+	//}
+	//else if (state == HIGH_Z)
+	//{
+	//	// Hi-Z
+	//	pinMode(pin, INPUT);
+	//}
+//}
+
+// DEBUG!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! TODO: Switch back
 void SetGPIOStateLowHiZ(uint8_t pin, uint16_t state)
 {
-    if (state == LOW)
+	if (state == LOW)
 	{
+		digitalWrite(pin, HIGH);
+		pinMode(pin, OUTPUT);
+	}
+	else if (state == HIGH_Z)
+	{
+		// Hi-Z
 		digitalWrite(pin, LOW);
-        pinMode(pin, OUTPUT);
-    }
-    else if (state == HIGH_Z)
-	{
-        // Hi-Z
-		pinMode(pin, INPUT);
-    }
+		pinMode(pin, OUTPUT);
+	}
 }
 
 

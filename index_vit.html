@@ -31,8 +31,59 @@
             font-family: Arial, sans-serif;
         }
 
+        .download-log-container {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        /* Time section */
+        .time-section {
+            height: 10%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Both alternative rows */
+        .time-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+        }
+
+        /* Hide inactive row */
+        .time-row[hidden] {
+            display: none;
+        }
+
+        /* Date and time input group */
+        .date-time-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .time-row img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+        }
+
+        .time-row input,
+        .time-row span {
+            font-size: 1.5rem;
+        }
+
+        #currentTimeText {
+            font-size: 2.0rem;
+            font-family: "Orbitron", sans-serif;
+        }
+
         .display-section {
-            height: 70%;
+            height: 60%;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -42,13 +93,34 @@
 
         .value {
             font-family: "Orbitron", sans-serif;
-            font-size: 8vw;
+            font-size: 6vw;
             font-weight: normal;
             text-align: center;
         }
 
+        .valueSmall {
+            font-family: "Orbitron", sans-serif;
+            font-size: 2vw;
+            font-weight: normal;
+            text-align: center;
+        }
+
+
+        .gas-section {
+            height: 10%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            font-size: 2.0rem;
+        }
+
+        .gas-section select {
+           font-size: inherit;
+        }
+        
         .control-section {
-            height: 15%;
+            height: 10%;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -56,417 +128,415 @@
         }
 
         .update-section {
-            height: 15%;
+            height: 10%;
             display: flex;
             justify-content: center;
             align-items: center;
         }
 
         button {
-            font-size: 1.5rem;
-            padding: 15px 30px;
+            font-size: 1.0rem;
+            padding: 5px 10px;
+            min-width: 100px;
             cursor: pointer;
             border: 2px solid black;
-            border-radius: 8px;
+            border-radius: 4px;
             background-color: white;
         }
 
-            button:active {
-                transform: scale(0.97);
-            }
+        button:active {
+            transform: scale(0.97);
+        }
+
+        input[type="file"]::file-selector-button {
+            font-size: 1.0rem;
+            padding: 5px 10px;
+            cursor: pointer;
+            border: 2px solid black;
+            border-radius: 4px;
+            background-color: white;
+        }
+
     </style>
 </head>
 
 <body>
 
+    <div class="download-log-container">
+        <button id="downloadLogButton">Download Log</button>
+    </div>
+
+    <section class="time-section">
+        <!-- First row: normal time display -->
+        <div class="time-row" id="currentTimeRow" hidden>
+            <span id="currentTimeText">Date and time</span>
+        </div>
+
+        <!-- Second row: date/time selection -->
+        <div class="time-row" id="setTimeRow">
+            <img src="data:image/png;base64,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" width="64" height="64" alt="Clock">
+            <span>Set date and time</span>
+
+            <div class="date-time-controls">
+                <input type="date" id="selectedDate">
+                <input type="time" id="selectedTime" step="1">
+            </div>
+
+            <button id="setTimeButton" type="button">Set</button>
+        </div>
+    </section>
+
     <section class="display-section">
-        <div class="value" id="vacuum">Vacuum</div>
-        <div class="value" id="voltage">Voltage</div>
+        <div class="value" id="pressure">Pressure, Torr</div>
+        <div class="value" id="current">Current</div>
+        <div class="valueSmall" id="voltage">Voltage</div>
+        <div class="valueSmall" id="temperature">Temperature</div>
+    </section>
+
+    <section class="gas-section">
+        <span id="workingGasText">Working gas</span>
+        <select id="gas-combobox">
+            <option value="N2" data-idx="0">N&#8322;</option>
+            <option value="H2" data-idx="1">H&#8322;</option>
+            <option value="He" data-idx="2">He</option>
+            <option value="Ne" data-idx="3">Ne</option>
+            <option value="Ar" data-idx="4">Ar</option>
+            <option value="Kr" data-idx="5">Kr</option>
+            <option value="Xe" data-idx="6">Xe</option>
+        </select>
     </section>
 
     <section class="control-section">
+        <img src="data:image/png;base64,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" class="sd-card-icon" id="sdCardIcon" width="64" height="64" alt="SD card">
         <button id="startButton">Start Monitoring</button>
         <button id="stopButton">Stop Monitoring</button>
     </section>
 
     <section class="update-section">
-        <button id="updateButton">Update Server</button>
+        <fieldset class="webserver-group">
+            <legend>Webserver</legend>
+
+            <input type="file" id="firmware-fileInput" accept="text/html" style="display: inline-block; max-width: 300px;">
+            <button id="upload-firmware-btn">Update...</button>
+            <button id="reboot-btn">Reboot ESP32...</button>
+        </fieldset>
     </section>
-
-    <script>
-        const startButton = document.getElementById("startButton");
-        const stopButton = document.getElementById("stopButton");
-        const updateButton = document.getElementById("updateButton");
-
-        startButton.addEventListener("click", () => {
-            console.log("Start Monitoring");
-        });
-
-        stopButton.addEventListener("click", () => {
-            console.log("Stop Monitoring");
-        });
-
-        updateButton.addEventListener("click", () => {
-            console.log("Update Server");
-        });
-    </script>
 
     <script>
 const $ = (id) => document.getElementById(id);
 
-var baseHost         = document.location.origin;
-var streamUrl        = baseHost + ':81';
-var streamOverlayUrl = baseHost + ':82';
+var baseHost  = document.location.origin;
 
 
-function fetchUrl(url, cb)
-{
-    fetch(url)
-        .then(function(response)
-        {
-            if (response.status !== 200) { cb(response.status, response.statusText); }
-            else {
-                response.text()
-                    .then(function(data) { cb(200, data); })
-                    .catch(function(err) { cb(-1, err); });
-            }
-        })
-        .catch(function(err) { cb(-1, err); });
-}
+$('startButton').addEventListener("click", async () => {
+    
+    if ( !confirm("Are you sure you want to start monitoring?") ) return;
 
-function setReg(reg, offset, mask, value, cb) {
-    //console.log('Set Reg', '0x'+reg.toString(16), offset, '0x'+mask.toString(16), '0x'+value.toString(16), '('+value+')');
-    value = (value & mask) << offset;
-    mask = mask << offset;
-    fetchUrl(`${baseHost}/reg?reg=${reg}&mask=${mask}&val=${value}`, cb);
-}
-
-function getReg(reg, offset, mask, cb) {
-    mask = mask << offset;
-    fetchUrl(`${baseHost}/greg?reg=${reg}&mask=${mask}`, function(code, txt) {
-        let value = 0;
-        if(code == 200) {
-            value = parseInt(txt);
-            value = (value & mask) >> offset;
-            txt = ''+value;
-        }
-        cb(code, txt);
-    });
-}
-
-const updateRegValue = (el, value, updateRemote) => {
-    let initialValue;
-    let offset = el.attributes.offset ? parseInt(el.attributes.offset.nodeValue) : 0;
-    let mask   = (el.attributes.mask ? parseInt(el.attributes.mask.nodeValue) : 255) << offset;
-    value = (value & mask) >> offset;
-    if (el.type === 'checkbox') {
-        initialValue = el.checked;
-        value = !!value;
-        el.checked = value;
-    }
-    else
+    try
     {
-        initialValue = el.value;
-        el.value = value;
-    }
-}
+        const response = await fetch(`${baseHost}/status`, {  method: "GET",
+                                                              cache: "no-store"
+                                                           });
 
-const printReg = (el) => {
-    let reg    = el.attributes.reg ? parseInt(el.attributes.reg.nodeValue) : 0;
-    let offset = el.attributes.offset ? parseInt(el.attributes.offset.nodeValue) : 0;
-    let mask   = el.attributes.mask ? parseInt(el.attributes.mask.nodeValue) : 255;
-    let value = 0;
-    switch (el.type) {
-        case 'checkbox':
-            value = el.checked ? mask : 0;
-            break;
-        case 'range':
-        case 'select-one':
-            value = el.value;
-            break
-        default:
+        if (!response.ok)
+            throw new Error(`HTTP error: ${response.status}`);
+
+        const status = await response.json();
+
+    }
+    catch (error)
+    {
+        console.error("Status query failed:", error);
+        return false;
+    }
+
+    console.log(status);
+
+    // Access individual fields
+    const bMonitoringInProgress = status.VIT_monitoringInProgress === 1;
+    const bRTConline            = status.RTC_bOnline === 1;
+    const bRTCtimeIsGood        = status.RTC_bTimeIsGood === 1;
+    const bADSonline            = status.ADS_bOnline;
+    const bSDcardPresent        = status.bSDcardPresent === 1;
+
+    if (bMonitoringInProgress)
+    {
+        alert("Monitoring has been already started");
+        return;
+    }
+
+    if (!bRTConline)
+    {
+        if (!confirm("Real Time chip is dead. Do you want to continue without logging?"))
             return;
     }
-    value = (value & mask) << offset;
-    return '0x'+reg.toString(16)+', 0x'+value.toString(16);
-}
 
-/* start_x is used to pass native resolution, start_y is not used*/
-function setWindow(start_x, offset_x,offset_y, total_x,total_y, output_x, output_y, cb)
-{
-    fetchUrl(`${baseHost}/resolution?sx=${start_x}&offx=${offset_x}&offy=${offset_y}&tx=${total_x}&ty=${total_y}&ox=${output_x}&oy=${output_y}`, cb);
-}
-
-const hide = el => {
-    el.classList.add('hidden');
-}
-const show = el => {
-    el.classList.remove('hidden');
-}
-
-const disable = el => {
-    el.classList.add('disabled');
-    el.disabled = true;
-}
-
-const enable = el => {
-    el.classList.remove('disabled');
-    el.disabled = false;
-}
-
-const updateGUIvalue = (el, value, updateRemote) => {
-
-    updateRemote = updateRemote == null ? true : updateRemote;
-
-    let initialValue;
-    if (el.type === 'checkbox')
+    if (!bRTCtimeIsGood && bSDcardPresent)
     {
-        initialValue = el.checked;
-        value = !!value;
-        el.checked = value;
-    }
-    else
-    {
-        initialValue = el.value;
-        el.value = value;
+        alert("Setup realtime clock before starting monitoring session");
+        return;
     }
 
-    if (updateRemote && initialValue !== value) {
-        updateDeviceParam(el);
-    }
-    else if (!updateRemote)
+    if (!bSDcardPresent)
     {
-        if (el.id === "aec") {
-            value ? hide(exposure) : show(exposure);
-        }
-        else if (el.id === "agc")
+        if (!confirm("SD card is not present. Do you want to continue without logging?"))
+            return;
+    }
+
+
+    console.log("Starting Monitoring...");
+
+    $('gas-combobox').disabled = true;
+
+    const gasIdx = $('gas-combobox').selectedOptions[0].dataset.idx;
+
+    try
+    {
+        const response = await fetch(`${baseHost}/startMonitoring`, {  method: "POST",
+                                                                       headers: {   "Content-Type": "application/x-www-form-urlencoded"
+                                                                                },
+                                                                       body: `gasIdx=${encodeURIComponent(gasIdx)}`,
+                                                                       cache: "no-store"
+                                                                    });
+
+        if (!response.ok)
+            throw new Error(`HTTP error: ${response.status}`);
+
+    }
+    catch (error)
+    {
+        console.error("Start query failed:", error);
+        return false;
+    }
+
+    console.log("done");
+});
+
+
+
+$('stopButton').addEventListener("click", async () => {
+    try
+    {
+        const response = await fetch(`${baseHost}/status`, {  method: "GET",
+                                                              cache: "no-store"
+                                                           });
+
+        if (!response.ok)
+            throw new Error(`HTTP error: ${response.status}`);
+
+        const status = await response.json();
+
+        console.log(status);
+
+        // Access individual fields
+        const bMonitoringInProgress = status.VIT_monitoringInProgress === 1;
+
+        if (!bMonitoringInProgress)
         {
-            if (value) {
-                show(gainCeiling);
-                hide(agcGain);
+            alert("Monitoring has not been started");
+            return;
+        }
+
+        $('gas-combobox').disabled = false;
+    }
+    catch (error)
+    {
+        console.error("Status query failed:", error);
+        return false;
+    }
+
+    console.log("Stopping Monitoring...");
+
+    try
+    {
+        const response = await fetch(`${baseHost}/stopMonitoring`, {  method: "POST",
+                                                                      cache: "no-store"
+                                                                   });
+
+        if (!response.ok)
+            throw new Error(`HTTP error: ${response.status}`);
+
+    }
+    catch (error)
+    {
+        console.error("Stop query failed:", error);
+        return false;
+    }
+
+    console.log("done");
+});
+
+
+
+function formatDateTime(date) {
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    const pad = value => String(value).padStart(2, '0');
+
+    return (    pad(date.getDate()) + " " +
+                months[date.getMonth()] + " " +
+                date.getFullYear() + " " +
+                pad(date.getHours()) + ":" +
+                pad(date.getMinutes()) + ":" +
+                pad(date.getSeconds())
+           );
+}
+
+const gainLabels = [
+    " mV",                      // 0 value corresponds to "0" calibration mode on VIT 
+    " mV",                      // 1 mV
+    "\u00D7 10\u207B\u00B9 mV", // x 10^-1 mV
+    "\u00D7 10\u207B\u00B2 mV", // x 10^-2 mV
+    "\u00D7 10\u207B\u00B3 mV", // x 10^-3 mV
+    "\u00D7 10\u207B\u2074 mV"  // x 10^-4 mV
+];
+
+const gainScale = [1, 1, 10, 100, 1000, 10000];
+
+
+$('setTimeButton').addEventListener("click", async () => {
+
+    const dateValue = $('selectedDate').value;
+    const timeValue = $('selectedTime').value;
+
+    if (!dateValue || !timeValue) {
+        alert("Please select date and time");
+        return;
+    }
+
+    const [year, month, day]     = dateValue.split("-").map(Number);
+    const [hour, minute, second] = timeValue.split(":").map(Number);
+
+    const date = new Date( year, month - 1, day, hour, minute, second );
+
+    const dateTimeString = formatDateTime(date);
+
+    console.log(dateTimeString);
+
+    try {
+        const response = await fetch(`${baseHost}/settime`, {  method: "POST",
+                                                               headers: {  "Content-Type": "text/plain"
+                                                                        },
+                                                               body: dateTimeString
+                                                            }
+                                    );
+
+        if (!response.ok)
+        {
+            throw new Error("HTTP error: " + response.status);
+        }
+
+        alert("Date and time updated successfully");
+
+        // Optionally refresh the displayed time.
+        await queryServerTime();
+    }
+    catch (error)
+    {
+        console.error("Failed to set date and time:", error);
+        alert("Failed to update date and time");
+    }
+});
+
+
+let timeQueryInterval = null;
+
+async function queryServerStatus()
+{
+    try
+    {
+        const response = await fetch(`${baseHost}/status`, {  method: "GET",
+                                                              cache: "no-store"
+                                                           });
+
+        if (!response.ok)
+            throw new Error(`HTTP error: ${response.status}`);
+
+        const status = await response.json();
+
+        console.log(status);
+
+        // Access individual fields
+        const bMonitoringInProgress = status.VIT_monitoringInProgress === 1;
+        const iVitGain              = status.VIT_gain;
+
+        const bRTConline            = status.RTC_bOnline === 1;
+        const bRTCtimeIsGood        = status.RTC_bTimeIsGood === 1;
+        const strRTCdateTime        = status.RTC_strDateTime;
+        const fTemperature          = status.RTC_fTemperature;
+
+        const bADSonline            = status.ADS_bOnline;
+        const fADSvoltage           = status.ADS_fVoltage;
+
+        const bSDcardPresent        = status.bSDcardPresent === 1;
+
+
+        if (bRTConline)
+        {
+            if (bRTCtimeIsGood)
+            {
+                $('currentTimeText').textContent = strRTCdateTime;
+
+                $('currentTimeRow').hidden = false;
+                $('setTimeRow').hidden     = true;
             }
             else
             {
-                hide(gainCeiling);
-                show(agcGain);
+                $('currentTimeRow').hidden = true;
+                $('setTimeRow').hidden     = false;
             }
-        }
-        else if (el.id === "awb_gain") {
-            value ? show(wb) : hide(wb);
-        }
-        else if (el.id == "led_intensity") {
-            value > -1 ? show(ledGroup) : hide(ledGroup);
-        }
-    }
-}
 
-
-function updateDeviceParam(el) {
-
-    let value;
-
-    switch (el.type)
-    {
-        case 'checkbox':
-            value = el.checked ? 1 : 0;
-            break
-        case 'number':
-            value = parseFloat(el.value);
-            break
-        case 'range':
-        case 'select-one':
-            value = el.value;
-            break
-        case 'button':
-        case 'submit':
-            value = '1';
-            break
-        default:
-            return
-    }
-
-    const query = `${baseHost}/control?var=${el.id}&val=${value}`;
-
-    fetch(query)
-      .then(response => { 
-          console.log(`request to ${query} finished, status: ${response.status}`);
-      })
-}
-
-
-const ledGroup    = $('led-group');
-const agc         = $('agc');
-const agcGain     = $('agc_gain-group');
-const gainCeiling = $('gainceiling-group');
-const aec         = $('aec');
-const exposure    = $('aec_value-group');
-const awb         = $('awb_gain');
-const wb          = $('wb_mode-group');
-
-//=================================================================================
-
-document.addEventListener('DOMContentLoaded', function (event)
-{
-    $('set-reg').onclick = () => {
-        let reg   = parseInt($('reg-addr').value);
-        let mask  = parseInt($('reg-mask').value);
-        let value = parseInt($('reg-value').value);
-
-        setReg(reg, 0, mask, value, function(code, txt) { if (code != 200) { alert('Error['+code+']: '+txt); }
-        });
-    }
-
-    $('get-reg').onclick = () => {
-        let reg   = parseInt($('get-reg-addr').value);
-        let mask  = parseInt($('get-reg-mask').value);
-        let value = $('get-reg-value');
-
-        getReg(reg, 0, mask, function(code, txt) {
-            if (code != 200) { value.innerHTML = 'Error['+code+']: '+txt; }
-            else {
-                value.innerHTML = '0x' + parseInt(txt).toString(16) + ' ('+txt+')';
-            }
-        });
-    }
-
-    $('set-xclk').onclick = () => {
-        let xclk = parseInt($('xclk').value);
-
-        fetchUrl(`${baseHost}/xclk?xclk=${xclk}`,
-                 function(code, txt) { if (code != 200) { alert('Error['+code+']: '+txt); }  }
-                );
-    }
-
-    $('mlxDeviceTBtn').onclick = () => {
-        fetchUrl(`${baseHost}/mlx?var=device_temperature&val=0`,
-                 function(code, txt) {
-                     if (code != 200)
-                         alert('Error[' + code + ']: ' + txt);
-                     else
-                         $('mlxDeviceT').value = txt;
-                 }
-             );
-    }
-
-    $('mlxDeviceVBtn').onclick = () => {
-        fetchUrl(`${baseHost}/mlx?var=device_voltage&val=0`,
-                 function(code, txt) {
-                     if (code != 200)
-                         alert('Error[' + code + ']: ' + txt);
-                     else
-                         $('mlxDeviceV').value = txt;
-                 }
-             );
-    }
-
-    $('set-resolution').onclick = () => {
-        let start_x  = parseInt($('start-x').value);
-        let offset_x = parseInt($('offset-x').value);
-        let offset_y = parseInt($('offset-y').value);
-        let total_x  = parseInt($('total-x').value);
-        let total_y  = parseInt($('total-y').value);
-        let output_x = parseInt($('output-x').value);
-        let output_y = parseInt($('output-y').value);
-                  
-        setWindow(start_x, offset_x,offset_y, total_x,total_y, output_x,output_y,
-                  function (code, txt) {
-                      if (code != 200) { alert('Error['+code+']: ' + txt);
-                      }
-                  });
-    }
-
-    const setRegValue = (el) => {
-
-        let reg    = el.attributes.reg    ? parseInt(el.attributes.reg.nodeValue)    : 0;
-        let offset = el.attributes.offset ? parseInt(el.attributes.offset.nodeValue) : 0;
-        let mask   = el.attributes.mask   ? parseInt(el.attributes.mask.nodeValue)   : 255;
-        let value = 0;
-        switch (el.type) {
-            case 'checkbox':
-                value = el.checked ? mask : 0;
-                break;
-            case 'range':
-            case 'text':
-            case 'select-one':
-                value = el.value;
-                break
-            default:
-                return;
-        }
-
-        setReg(reg, offset, mask, value,
-               function(code, txt) { if (code != 200) { alert('Error['+code+']: '+txt); }  }
-              );
-    }
-
-    // Attach on change action for register elements
-    document
-      .querySelectorAll('.reg-action')
-      .forEach(el => {
-          if (el.type === 'text') {
-              el.onkeyup = function(e) { if (e.keyCode == 13) { setRegValue(el); }  }
-          }
-          else {
-              el.onchange = () => setRegValue(el);
-          }
-      })
-
-
-    // read initial values
-    fetch(`${baseHost}/status`)
-        .then(function (response) { return response.json(); })
-        .then(function (state) {
-            document
-                .querySelectorAll('.default-action')
-                    .forEach( el => { updateGUIvalue(el, state[el.id], false); } );
-
-            document
-                .querySelectorAll('.reg-action')
-                    .forEach(el => {
-                        let reg = el.attributes.reg ? parseInt(el.attributes.reg.nodeValue) : 0;
-                        if (reg == 0) { return; }
-
-                        updateRegValue(el, state['0x' + reg.toString(16)], false);
-                    })
-        });
-
-
-
-    // Attach default on change action
-    document
-      .querySelectorAll('.default-action')
-      .forEach(el => { el.onchange = () => updateDeviceParam(el); })
-
-    // Custom actions
-
-    // Gain
-    agc.onchange = () => {
-        updateDeviceParam(agc);
-        if (agc.checked)
-        {
-            show(gainCeiling);
-            hide(agcGain);
+            $('temperature').textContent   = fTemperature.toFixed(2) + " \u00B0C";
         }
         else
         {
-            hide(gainCeiling);
-            show(agcGain);
+            $('currentTimeRow').hidden = true;
+            $('setTimeRow').hidden     = true;
         }
+
+        if (bADSonline)
+        {
+            $('startButton').disabled = false;
+            $('stopButton').disabled  = false;
+
+            if (bMonitoringInProgress)
+            {
+                const fADSVoltageScaled = fADSvoltage * gainScale[iVitGain];
+
+                $('voltage').textContent = fADSVoltageScaled.toFixed(2) + gainLabels[iVitGain];
+            }
+        }
+        else
+        {
+            $('startButton').disabled = true;
+            $('stopButton').disabled  = true;
+        }
+
+        return true;
+    }
+    catch (error)
+    {
+        console.error("Status query failed:", error);
+        return false;
+    }
+}
+
+
+
+async function ONinitialize()
+{
+    const success = await queryServerStatus();
+
+    if (success)
+    {
+        // Update GUI every second
+        timeQueryInterval = setInterval(queryServerTime, 1000);
     }
 
-    // Exposure
-    aec.onchange = () => {
-        updateDeviceParam(aec);
-        aec.checked ? hide(exposure) : show(exposure);
-    }
+}
 
-    // AWB
-    awb.onchange = () => {
-        updateDeviceParam(awb);
-        awb.checked ? show(wb) : hide(wb);
-    }
-
-})
+// Query server when page has loaded
+document.addEventListener("DOMContentLoaded", ONinitialize);
 </script>
     <script>
 
@@ -516,823 +586,48 @@ $("reboot-btn").addEventListener("click", () => {
 
     if ( !confirm("Are you sure you want to reboot esp32 ?") ) return;
 
-    fetch(`${baseHost}/reboot`)
-     .then(response => { 
+    fetch(`${baseHost}/reboot`).then(response => { 
          console.log(`Reboot sent, status: ${response.status}`);
      });
 
 });
 </script>
     <script>
-const g_floats = new Float32Array(32*24);
 
-
-function ironbow(value, minVal, maxVal)
-{
-    let t;
-    
-    // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-    // The block makes sure that too small dynamic range does not become mapped over
-    // the whole ironbow colormap causing a lot of contrasting pixels around the image
-
-    const minRange = 10.0;
-    if (maxVal - minVal > minRange)
-        t = (value - minVal) / (maxVal - minVal);
-    else
-        t = (value - minVal) / minRange;
-
-    let r = 0, g = 0, b = 0;
-
-    if (t < 0.25) {              // Blue to Purple
-        r = 128.0 * (t / 0.25);
-        g = 0;
-        b = 255.0;
-    } else if (t < 0.5) {        // Purple to Red
-        r = 128.0 + 127.0 * ((t - 0.25) / 0.25);
-        g = 0;
-        b = 255.0 - 255.0 * ((t - 0.25) / 0.25);
-    } else if (t < 0.75) {       // Red to Orange
-        r = 255.0;
-        g = 128.0 * ((t - 0.5) / 0.25);
-        b = 0;
-    } else {                     // Orange to Yellow/White
-        r = 255.0;
-        g = 128.0 + 127.0 * ((t - 0.75) / 0.25);
-        b = 127.0 * ((t - 0.75) / 0.25);
-    }
-
-    // Clamp to [0..255] and integer
-    r = Math.max(0, Math.min(255, Math.round(r)));
-    g = Math.max(0, Math.min(255, Math.round(g)));
-    b = Math.max(0, Math.min(255, Math.round(b)));
-
-    return [r, g, b]; // array [R,G,B]
-}
-
-let frameMinTemp = 0;
-let frameMaxTemp = 0;
-
-let fMinXcoord = 0;
-let fMinYcoord = 0;
-let fMaxXcoord = 0;
-let fMaxYcoord = 0;
-
-
-// width has to be multiple of 4 bytes
-function drawBMPBase64(frameData, width, height, elId)
-{
-    const bpp            = 3;
-    const BMP_HEADER_LEN = 54;
-    const pix_count      = width * height;
-    const dataSize       = pix_count*bpp; 
-    const fileSize       = BMP_HEADER_LEN + dataSize;
-
-    // zeroed during creation
-    const outBuffer = new Uint8Array(fileSize);
-
-    // --- BMP Header (14 bytes) ---
-    outBuffer[0] = 0x42; // 'B'
-    outBuffer[1] = 0x4D; // 'M'
-    outBuffer[2] =  fileSize & 0xFF;
-    outBuffer[3] = (fileSize >> 8) & 0xFF;
-    outBuffer[4] = (fileSize >> 16) & 0xFF;
-    outBuffer[5] = (fileSize >> 24) & 0xFF;
-    outBuffer[10] = BMP_HEADER_LEN; // pixel data offset
-
-    // --- DIB Header (BITMAPINFOHEADER, 40 bytes) ---
-    outBuffer[14] = 40; // header size
-    outBuffer[18] =  width & 0xFF;
-    outBuffer[19] = (width >> 8) & 0xFF;
-    outBuffer[20] = (width >> 16) & 0xFF;
-    outBuffer[21] = (width >> 24) & 0xFF;
-    outBuffer[22] =  height & 0xFF;
-    outBuffer[23] = (height >> 8) & 0xFF;
-    outBuffer[24] = (height >> 16) & 0xFF;
-    outBuffer[25] = (height >> 24) & 0xFF;
-    outBuffer[26] = 1;     // planes
-    outBuffer[28] = 24;    // bits per pixel (24-bit RGB)
-    outBuffer[30] = 0;     // compression
-    outBuffer[31] = 0;     // compression
-    outBuffer[32] = 0;     // compression
-    outBuffer[33] = 0;     // compression
-    outBuffer[34] =  dataSize & 0xFF;
-    outBuffer[35] = (dataSize >> 8) & 0xFF;
-    outBuffer[36] = (dataSize >> 16) & 0xFF;
-    outBuffer[37] = (dataSize >> 24) & 0xFF;
-
-    // Reinterpret as Float32Array
-    const floats = new Float32Array(frameData.buffer, frameData.byteOffset, frameData.byteLength / 4);
-    
-    // save array to global copy
-    if (elId == 'overlay-stream') g_floats.set(floats);
-
-    //--Find min max--------------------------------------
-    let fMin =  Infinity;
-    let fMax = -Infinity;
-
-    for (let y=0; y < height; y++) {
-        for (let x=0; x < width; x++)
-        {
-            let srcInd = y * width + x;
-
-            if (floats[srcInd] < fMin) {
-                fMin = floats[srcInd];
-                fMinXcoord = width-1  - x;
-                fMinYcoord = height-1 - y;
-            }
-            if (floats[srcInd] > fMax) {
-                fMax = floats[srcInd];
-                fMaxXcoord = width-1  - x;
-                fMaxYcoord = height-1 - y;
-            }
-        }
-    }
-
-    frameMinTemp = fMin;
-    frameMaxTemp = fMax;
-    
-    let i = 0;
-    for (let y=0; y < height; y++)
-    {
-        for (let x=0; x < width; x++)
-        {
-            let srcInd = y * width + (width-1 - x);     // mirror horizontally
-
-            const [r, g, b] = ironbow(floats[srcInd], fMin, fMax);
-
-            let indOut = BMP_HEADER_LEN + i*3;
-
-            // imgData.data is Uint8ClampedArray of length width x height x 4
-            outBuffer[indOut + 0] = b;
-            outBuffer[indOut + 1] = g;
-            outBuffer[indOut + 2] = r;
-            i++;
-        }
-    }
-
-    function uint8ToBase64(uint8)
-    {
-        let binary = "";
-        for (let i=0; i < uint8.length; i++) {
-            binary += String.fromCharCode(uint8[i]);
-        }
-        return btoa(binary);
-    }
-
-    const img = $(elId);
-    img.src   = "data:image/bmp;base64," + uint8ToBase64(outBuffer);
-}
-
-
-function indexOfSubarray(haystack, needle)
-{
-    if (needle.length === 0) return -1;
-
-    for (let i=0; i <= haystack.length - needle.length; i++)
-    {
-        let match = true;
-        for (let j=0; j < needle.length; j++)
-        {
-            if (haystack[i + j] !== needle[j]) {
-                match = false;
-                break;
-            }
-        }
-        if (match) return i;
-    }
-    return -1;
-}
-
-/*
-HTTP/1.1 200 OK
-Content-Type: multipart/x-mixed-replace; boundary=frame
-
---frame
-Content-Type: image/jpeg
-Content-Length: 12345
-
-[binary JPEG data for frame 1]
-
---frame
-Content-Type: image/jpeg
-Content-Length: 12087
-*/
-
-let controller = null;
-
-async function fetchMultipartBinary(url)
-{
-    controller = new AbortController();
-
-    try
-    {
-        const response = await fetch(url, { signal: controller.signal });
-
-        if (!response.ok)   throw new Error("HTTP error " + response.status);
-        if (!response.body) throw new Error("ReadableStream not supported");
-
-        // Get boundary from headers
-        const contentType = response.headers.get("Content-Type") || "";
-        const match = contentType.match(/boundary=([^;]+)/i);
-        if (!match) throw new Error("No boundary in Content-Type header");
-				    
-        // encode into Uint8Array
-        const boundarySeparator = new TextEncoder().encode("--" + match[1] + "\r\n");
-
-        // get ReadableStreamDefaultReader
-        const reader = response.body.getReader();
-
-        let buffer = new Uint8Array(0);
-
-        // helper: concatenate Uint8Arrays
-        function concat(a, b) {
-            let c = new Uint8Array(a.length + b.length);
-
-            c.set(a, 0);        // (array, offset in c)
-            c.set(b, a.length); // (array, offset in c)
-
-            return c;
-        }
-
-        const header2dataSeparator = new TextEncoder().encode("\r\n\r\n");
-
-        while (true) {
-            // "value" is Uint8Array holding received chunk of data
-            // "done" is boolean turining into true when stream is finished
-            const { value, done } = await reader.read();
-            if (done) break;
-            if (!value) continue;
-
-            buffer = concat(buffer, value);
-
-            let indBoundaryStart;
-            // Search for boundary
-            while ((indBoundaryStart = indexOfSubarray(buffer, boundarySeparator)) !== -1)
-            {
-                // Extract CHUNK up to boundary into a new array
-                const chunk = buffer.slice(0, indBoundaryStart);
-
-                // Delete CHUNK and trailing Boundary marker from the upcomming data buffer
-                buffer = buffer.slice(indBoundaryStart + boundarySeparator.length);
-
-                // PARSE THE CHUNK ---------------------------------------------
-
-                // Split headers and body
-                const indHeaderEnd = indexOfSubarray(chunk, header2dataSeparator);
-
-                if (indHeaderEnd !== -1) {
-                    const headerBytes = chunk.slice(0, indHeaderEnd);
-                    // observe trailing "\n\r"
-                    const bodyBytes   = chunk.slice(indHeaderEnd + header2dataSeparator.length, chunk.length-2);
-
-                    const headers = new TextDecoder().decode(headerBytes);
-                    const match = headers.match(/Content-Length:\s*(\d+)/);
-                    const contentLength = match ? parseInt(match[1], 10) : null;
-				                
-                    // Call user function with binary body
-                    if (contentLength == 32*24*4)
-                        drawBMPBase64(bodyBytes, 32, 24, 'overlay-stream');
-                }
-            }
-        }
-    }
-    catch (err)
-    {
-        if (err.name === "AbortError")
-            console.log("Fetch aborted by user");
-        else
-            console.error("Fetch failed:", err);
-    }
-}
-
-async function fetchBinary(url)
-{
-    const response = await fetch(url);
-
-    if (!response.ok)   throw new Error("HTTP error " + response.status);
-
-    const bodyBytes = await response.arrayBuffer(); // wait for full body
-
-    if (bodyBytes.byteLength == 32*24*4)
-        drawBMPBase64(new Uint8Array(bodyBytes), 32, 24, 'overlay-stream');
-}
-
-
-const viewOverlay = $('overlay-stream');
-const tooltip     = $('tooltip');
-
-
-// a timer and a global object storing mouse coords so timer cunc can access last known coords
-let timerMouseMove = null;
-let mouseEventCopy = {
-    clientX: 0,
-    clientY: 0
-};
-
-function handleMouseMove(e)
-{
-    const rect = viewOverlay.getBoundingClientRect();
-
-    // Mouse position relative to image
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    // Scale to thermal array resolution
-    const scaledX = 31 - Math.floor(x / rect.width  * 32);  // mirror
-    const scaledY = 23 - Math.floor(y / rect.height * 24);  // flip
-
-    // Bounds check
-    if (scaledX >= 0 && scaledX < 32 &&
-        scaledY >= 0 && scaledY < 24)
-    {
-        const value = g_floats[scaledY * 32 + scaledX];
-
-        //tooltip.textContent   = `(${scaledX},${scaledY}) = ` + (value).toFixed(1) + "\u00B0C";
-        tooltip.textContent   = (value).toFixed(1) + "\u00B0C";
-        tooltip.style.left    = e.clientX + 16 + "px";
-        tooltip.style.top     = e.clientY - 32 + "px";
-        tooltip.style.display = "block";
-    }
-    else {
-        tooltip.style.display = "none";
-    }
-}
-
-viewOverlay.addEventListener("mousemove", (e) => {
-
-    // update coords
-    mouseEventCopy.clientX = e.clientX;
-    mouseEventCopy.clientY = e.clientY;
-
-    handleMouseMove(mouseEventCopy);
-});
-
-viewOverlay.addEventListener("mouseenter", (e) => {
-    
-    // update coords
-    mouseEventCopy.clientX = e.clientX;
-    mouseEventCopy.clientY = e.clientY;
-    
-    // call every XXX ms
-    timerMouseMove = setInterval(() => handleMouseMove(mouseEventCopy), 1000);
-});
-
-viewOverlay.addEventListener("mouseleave", () => {
-    tooltip.style.display = "none";
-
-    clearInterval(timerMouseMove);
-    timerMouseMove = null;
-});
-
-
-function handleMinMaxTooltips()
-{
-    const rect = viewOverlay.getBoundingClientRect();
-
-    const scaleX = rect.width  / 32;
-    const scaleY = rect.height / 24;
-
-    //================================================================
-
-    let x = rect.left + fMinXcoord*scaleX;
-    let y = rect.top  + fMinYcoord*scaleY;
-
-    // Bounds check
-    if (fMinXcoord >= 0 && fMinXcoord < 32 &&
-        fMinYcoord >= 0 && fMinYcoord < 24)
-    {
-        tooltipMin.textContent   = (frameMinTemp).toFixed(1) + "\u00B0C";
-        tooltipMin.style.left    = x + "px";
-        tooltipMin.style.top     = y + "px";
-        tooltipMin.style.display = "block";
-    }
-
-    //==================================================================
-
-    x = rect.left + fMaxXcoord*scaleX;
-    y = rect.top  + fMaxYcoord*scaleY;
-
-    // Bounds check
-    if (fMaxXcoord >= 0 && fMaxXcoord < 32 &&
-        fMaxYcoord >= 0 && fMaxYcoord < 24)
-    {
-        tooltipMax.textContent   = (frameMaxTemp).toFixed(1) + "\u00B0C";
-        tooltipMax.style.left    = x + 5 + "px";
-        tooltipMax.style.top     = y + 5 + "px";
-        tooltipMax.style.display = "block";
-    }
-}
-
-setInterval(() => handleMinMaxTooltips(), 2000);
-
-// Initialize images
-drawBMPBase64(new Uint8Array(32*24*4), 32, 24, 'overlay-stream');   // inits also temperature array
-drawBMPBase64(new Uint8Array(32*24*4), 32, 24, 'stream');
-
-
-const view = $('stream');
-
-const startStream = () => {
-    view.src = `${streamUrl}/stream`;
-    //viewOverlay.src = `${streamOverlayUrl}/stream`;
-
-    fetchMultipartBinary(`${streamOverlayUrl}/stream`);
-
-    $('toggle-stream-btn').innerHTML = 'Stop Stream';
-    $('toggle-stream-btn').style.background = '#ff3034';
-}
-
-const stopStream = () => {
-    //window.stop();
-    //view.src = '';
-
-    const canvas  = document.createElement('canvas');
-    canvas.width  = view.naturalWidth;
-    canvas.height = view.naturalHeight;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(view, 0, 0, canvas.width, canvas.height);
-
-    view.src = canvas.toDataURL('image/png');
-
-    if (controller) {
-        controller.abort(); // stops the fetch
-        controller = null;
-    }
-
-    $('toggle-stream-btn').innerHTML = 'Start Stream';
-    $('toggle-stream-btn').style.background = '#00AA00';
-}
-
-
-// Attach actions to buttons
-$('capture-image-btn').onclick = () => {
-    stopStream();
-    view.src = `${baseHost}/capture2640?_cb=${Date.now()}`;
-        
-    //viewOverlay.src = `${baseHost}/capture90640?_cb=${Date.now()}`;
-    fetchBinary(`${baseHost}/capture90640?_cb=${Date.now()}`);
-}
-
-$('toggle-stream-btn').onclick = () => {
-    const streamStarted = $('toggle-stream-btn').innerHTML === 'Stop Stream';
-					
-    if (streamStarted)
-        stopStream();
-    else
-        startStream();
-}
-</script>
-    <script>
-
-function drawDivToCanvas(divId, canvas)
-{
-    const div = $(divId);
-    if (!div) return;
-
-    const ctx   = canvas.getContext("2d");
-    const style = getComputedStyle(div);
-
-    const rect        = div.getBoundingClientRect();
-    const rectOverlay = $('overlay-stream').getBoundingClientRect();
-
-    const left = rect.left - rectOverlay.left;
-    const top  = rect.top  - rectOverlay.top;
-
-    const width  = rect.width;
-    const height = rect.height;
-
-    const paddingTop   = parseFloat(style.paddingTop);
-    const paddingLeft  = parseFloat(style.paddingLeft);
-    const borderWidth  = parseFloat(style.borderTopWidth);
-    const borderRadius = parseFloat(style.borderTopLeftRadius);
-
-    // Draw background with border radius
-    ctx.fillStyle = style.backgroundColor;
-    ctx.beginPath();
-        ctx.moveTo(left + borderRadius,         top);
-        ctx.lineTo(left + width - borderRadius, top);
-        ctx.quadraticCurveTo(left + width,      top, left + width, top + borderRadius);
-        ctx.lineTo(left + width,                top + height - borderRadius);
-        ctx.quadraticCurveTo(left + width,      top + height, left + width - borderRadius, top + height);
-        ctx.lineTo(left + borderRadius,         top + height);
-        ctx.quadraticCurveTo(left,              top + height, left, top + height - borderRadius);
-        ctx.lineTo(left,                        top + borderRadius);
-        ctx.quadraticCurveTo(left, top,         left + borderRadius, top);
-    ctx.closePath();
-    ctx.fill();
-
-    // Draw border
-    if (borderWidth > 0)
-    {
-        ctx.strokeStyle = style.borderColor;
-        ctx.lineWidth   = borderWidth;
-        ctx.stroke();
-    }
-
-    // Draw text
-    ctx.fillStyle    = style.color;
-    ctx.font         = `${style.fontSize} ${style.fontFamily}`;
-    ctx.textBaseline = 'top';
-    ctx.fillText(div.textContent.trim(), left + paddingLeft + borderWidth, top + paddingTop + borderWidth + 2);
-}
-
-
-$('save-still-btn').onclick = () => {
-    var canvas = document.createElement("canvas");
-
-    canvas.width  = view.width;
-    canvas.height = view.height;
-
-    document.body.appendChild(canvas);
-
-    var context = canvas.getContext('2d');
-
-    context.drawImage(view, 0, 0, canvas.width, canvas.height);
-
-    context.globalAlpha = $('opacity-slider').value / 100;
-        context.drawImage(viewOverlay, 0, 0, canvas.width, canvas.height);
-    context.globalAlpha = 1.0;
-
-    drawDivToCanvas('tooltipMin', canvas);
-    drawDivToCanvas('tooltipMax', canvas);
+$('downloadLogButton').onclick = async () => {
 
     try {
-        var dataURL = canvas.toDataURL('image/png');
+        const response = await fetch('/getlog');
+
+        if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
+        }
+
+        const blob = await response.blob();
 
         const link = document.createElement('a');
-        link.href = dataURL;
+        link.href = URL.createObjectURL(blob);
 
         var d = new Date();
         link.download = d.getFullYear() + "-" +
-                                      ("0" + (d.getMonth() + 1)).slice(-2) + "-" +
-                                      ("0" + d.getDate()).slice(-2) + "_" +
-                                      ("0" + d.getHours()).slice(-2) + "h" +
-                                      ("0" + d.getMinutes()).slice(-2) + "m" +
-                                      ("0" + d.getSeconds()).slice(-2) + "s.png";
+                        ("0" + (d.getMonth() + 1)).slice(-2) + "-" +
+                        ("0" + d.getDate()).slice(-2) + "_" +
+                        ("0" + d.getHours()).slice(-2) + "h" +
+                        ("0" + d.getMinutes()).slice(-2) + "m" +
+                        ("0" + d.getSeconds()).slice(-2) + "s_log.txt";
 
         document.body.appendChild(link);
             link.click();
         document.body.removeChild(link);
+
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
     }
     catch (e) {
-        console.error(e);
-    }
-    canvas.parentNode.removeChild(canvas);
-}
-
-function formatFloat32Array(arr, cols = 32, rows = 24)
-{
-    if (arr.length !== cols * rows) {
-        throw new Error(`Array length must be ${cols * rows}, got ${arr.length}`);
-    }
-
-    let result = '';
-    for (let r = 0; r < rows; r++)
-    {
-        let rowStr = '';
-        for (let c = 0; c < cols; c++)
-        {
-            let value = arr[r * cols + c];
-            
-            // Format to 6.2
-            rowStr += value.toFixed(2) + "\t";
-        }
-        result += rowStr + '\n';
-    }
-    return result;
-}
-
-
-
-$('save-data-btn').onclick = () => {
-
-    let emiss   = parseFloat($('emissivity').value);
-    let ambRefl = parseFloat($('ambReflected').value);
-
-    var strArray = "\"Emissivity\": " + emiss.toFixed(2) + "\n" +
-                   "\"AmbientReflection\": " + ambRefl.toFixed(2) + "\n" +
-                   formatFloat32Array(g_floats);
-
-    const blob = new Blob([strArray], { type: 'text/plain' });
-
-    try {
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-
-        var d = new Date();
-        link.download = d.getFullYear() + "-" +
-                                        ("0" + (d.getMonth() + 1)).slice(-2) + "-" +
-                                        ("0" + d.getDate()).slice(-2) + "_" +
-                                        ("0" + d.getHours()).slice(-2) + "h" +
-                                        ("0" + d.getMinutes()).slice(-2) + "m" +
-                                        ("0" + d.getSeconds()).slice(-2) + "s_values.txt";
-
-        document.body.appendChild(link);
-            link.click();                   // Trigger download
-        document.body.removeChild(link);
-
-        URL.revokeObjectURL(link.href);     // Clean up memory
-    }
-    catch (e) {
-        console.error(e);
+        console.error("Log download failed:", e);
     }
 }
 </script>
-    <script>
 
-const startCalibration = async () => {
-
-    alert("Aim the device on uniformly heated surface\nCalibration is done against ambient reflected temperature");
-
-    let ambRefl = parseFloat($('ambReflected').value);
-
-    const response = await fetch(`${baseHost}/mlx?var=calibrate&val=${ambRefl}`, {
-                                    headers: {
-                                        "X-Client-Date": new Date().toString().split(' GMT')[0]  // e.g. "Wed, 20 Aug 2025 02:45:32"
-                                    }
-                                });
-
-    if (!response.ok)   throw new Error("HTTP error " + response.status);
-    if (!response.body) throw new Error("ReadableStream not supported");
-
-    // get ReadableStreamDefaultReader
-    const reader = response.body.getReader();
-
-    while (true) {
-        // "value" is Uint8Array holding received chunk of data,
-        // "done"  is boolean turining into true when stream is finished
-        const { value, done } = await reader.read();
-        if (done) break;
-        if (!value) continue;
-
-        for (let i = 0; i < value.length; i++) {
-            $('calibration-progress').value = value[i];
-        }
-    }
-
-    $('toggle-calibrate-btn').innerHTML = 'Calibrate';
-    $('toggle-calibrate-btn').style.background = '#00AA00';
-    $('toggle-calibrate-btn').disabled = true;
-    $('calibration_date').value = "just recently";
-}
-
-
-// Attach actions to buttons
-
-$('toggle-calibrate-btn').onclick = () => {
-
-    if (!confirm("Are you sure you want to start calibration?\nThat will erase previous calibration data"))
-        return;
-
-    const streamInProgress = $('toggle-stream-btn').innerHTML === 'Stop Stream';
-    if (!streamInProgress) {
-        alert("Streaming has to be started first");
-        return;
-    }
-
-    $('toggle-calibrate-btn').innerHTML = '...';
-    $('toggle-calibrate-btn').style.background = '#ff3034';
-    $('toggle-calibrate-btn').disabled = true;
-
-    startCalibration();
-}
-
-
-
-$('toggle-calibrate-save-btn').onclick = async () => {
-
-    const response = await fetch(`${baseHost}/get_offsets90640`);
-
-    if (!response.ok) throw new Error("HTTP error " + response.status);
-
-    const bodyBytes = await response.arrayBuffer(); // wait for full body
-
-    if (bodyBytes.byteLength != 32*24*4)
-    {
-        console.log("The number of offsets is different from 768");
-        return;
-    }
-
-    // Reinterpret as Float32Array
-    const floats = new Float32Array(bodyBytes);
-
-    var strArray = formatFloat32Array(floats);
-
-    const blob = new Blob([strArray], { type: 'text/plain' });
-
-    try {
-
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-
-        var d = new Date();
-        link.download = d.getFullYear() + "-" +
-                                        ("0" + (d.getMonth() + 1)).slice(-2) + "-" +
-                                        ("0" + d.getDate()).slice(-2) + "_" +
-                                        ("0" + d.getHours()).slice(-2) + "h" +
-                                        ("0" + d.getMinutes()).slice(-2) + "m" +
-                                        ("0" + d.getSeconds()).slice(-2) + "s_offsets.txt";
-
-        document.body.appendChild(link);
-        link.click();                   // Trigger download
-        document.body.removeChild(link);
-
-        URL.revokeObjectURL(link.href);     // Clean up memory
-    }
-    catch (e) {
-        console.error(e);
-    }
-}
-
-
-$('toggle-calibrate-default-btn').onclick = async () => {
-
-    if ( !confirm("Are you sure you want to reset to default calibration profile?") ) return;
-
-    try {
-        const response = await fetch(`${baseHost}/mlx?var=reset&val=1`);
-        
-        if (!response.ok) throw new Error("Reseting to default profile failed");
-
-        const text = await response.text();
-
-        alert("Server says: " + text);
-
-        $('calibration_date').value = "A few moments ago"
-
-    }
-    catch (err) {
-        alert("Error: " + err.message);
-    }
-}
-
-
-$('upload-calibration-btn').onclick = async () => {
-
-    let fileInput = $("calibration-fileInput");
-
-    // Check if any file is selected
-    if (!fileInput.files || fileInput.files.length === 0) {
-        alert("No file selected");
-        return;
-    }
-
-    const file = fileInput.files[0];
-    if (file.size === 0) {
-        alert("File is empty");
-        return;
-    }
-
-    if ( !confirm("Are you sure you want to update calibration profile?") ) return;
-
-
-    const reader = new FileReader();
-
-    reader.onload = async function(e) {
-        const text = e.target.result;
-
-        // Parse numbers from file text
-        const numbers = text
-            .split(/[\s,]+/)         // split on spaces, commas, tabs, newlines
-            .filter(s => s.length)   // remove empty strings
-            .map(Number);            // convert to floats
-
-        // Convert floats to raw binary
-        const floatArray = new Float32Array(numbers);
-        const byteArray  = new Uint8Array(floatArray.buffer);
-
-        try {
-            const response = await fetch(`${baseHost}/set_offsets90640`, {
-                method: "POST",
-                headers: {
-                    "X-Client-Date": new Date().toString().split(' GMT')[0]  // e.g. "Wed, 20 Aug 2025 02:45:32"
-                },
-                body: byteArray
-            });
-            if (!response.ok) throw new Error("Upload failed");
-
-            const text = await response.text();
-
-            alert("Server says: " + text);
-
-            $('calibration_date').value = "A few moments ago"
-
-        }
-        catch (err) {
-            alert("Error: " + err.message);
-        }
-    }
-
-    reader.onerror = function(e) {
-        console.error("Error reading file:", e);
-    };
-
-    reader.readAsText(file);
-
-}
-
-</script>
-
-    </body>
+</body>
 </html>
 )"
