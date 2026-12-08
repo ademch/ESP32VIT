@@ -164,6 +164,8 @@ void setup()
 		{
 			Serial.println("success");
 
+			adc.bOnline = true;
+
 			adc.begin();
 
 			adc.setGain(ADS1115::Gain::GAIN_SIXTEEN);           // +/-0.256 V

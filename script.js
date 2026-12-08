@@ -204,8 +204,6 @@ $('setTimeButton').addEventListener("click", async () => {
 
         alert("Date and time updated successfully");
 
-        // Optionally refresh the displayed time.
-        await queryServerTime();
     }
     catch (error)
     {
@@ -281,7 +279,7 @@ async function queryServerStatus()
             {
                 $('voltage').textContent  = "Voltage: " + fADCVoltage.toFixed(2) + " mV";
                 $('current').textContent  = "Current: " + fCurrent.toFixed(2) + gainLabels[iVitGain] + " mA";
-                $('pressure').textContent = "Current: " + fPressure.toFixed(2) + gainLabels[iVitGain] + " Torr";
+                $('pressure').textContent = "Pressure: " + fPressure.toFixed(2) + gainLabels[iVitGain] + " Torr";
 
                 //const fADCVoltageScaled = fADCvoltage * gainScale[iVitGain];
                 //$('voltage').textContent = fADCVoltageScaled.toFixed(2) + gainLabels[iVitGain];
@@ -310,8 +308,8 @@ async function ONinitialize()
 
     if (success)
     {
-        // Update GUI every second
-        timeQueryInterval = setInterval(queryServerTime, 1000);
+        // Update GUI every second (at least to show RTC time)
+        timeQueryInterval = setInterval(queryServerStatus, 1000);
     }
 
 }
