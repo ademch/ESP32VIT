@@ -64,8 +64,6 @@ $('startButton').addEventListener("click", async () => {
 
     console.log("Starting Monitoring...");
 
-    $('gas-combobox').disabled = true;
-
     const gasIdx = $('gas-combobox').selectedOptions[0].dataset.idx;
 
     try
@@ -75,7 +73,7 @@ $('startButton').addEventListener("click", async () => {
                                                                                 },
                                                                        body: `gasIdx=${encodeURIComponent(gasIdx)}`,
                                                                        cache: "no-store"
-                                                                    });
+                                                                    }  );
 
         if (!response.ok)
             throw new Error(`HTTP error: ${response.status}`);
@@ -88,6 +86,8 @@ $('startButton').addEventListener("click", async () => {
     }
 
     console.log("done");
+
+    $('gas-combobox').disabled = true;
 });
 
 
@@ -114,7 +114,6 @@ $('stopButton').addEventListener("click", async () => {
             return;
         }
 
-        $('gas-combobox').disabled = false;
     }
     catch (error)
     {
@@ -141,6 +140,8 @@ $('stopButton').addEventListener("click", async () => {
     }
 
     console.log("done");
+
+    $('gas-combobox').disabled = false;
 });
 
 
@@ -302,6 +303,8 @@ async function queryServerStatus()
         $('startButton').disabled = true;
         $('stopButton').disabled  = true;
     }
+
+    $('gas-combobox').disabled = bMonitoringInProgress;
 
     return true;
 }
