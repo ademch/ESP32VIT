@@ -8,6 +8,8 @@ $('startButton').addEventListener("click", async () => {
     
     if ( !confirm("Are you sure you want to start monitoring?") ) return;
 
+    let status;
+
     try
     {
         const response = await fetch(`${baseHost}/status`, {  method: "GET",
@@ -17,7 +19,7 @@ $('startButton').addEventListener("click", async () => {
         if (!response.ok)
             throw new Error(`HTTP error: ${response.status}`);
 
-        const status = await response.json();
+        status = await response.json();
 
     }
     catch (error)
@@ -32,7 +34,7 @@ $('startButton').addEventListener("click", async () => {
     const bMonitoringInProgress = status.VIT_monitoringInProgress === 1;
     const bRTConline            = status.RTC_bOnline === 1;
     const bRTCtimeIsGood        = status.RTC_bTimeIsGood === 1;
-    const bADConline            = status.ADC_bOnline;
+    const bADConline            = status.ADC_bOnline === 1;
     const bSDcardPresent        = status.bSDcardPresent === 1;
 
     if (bMonitoringInProgress)
@@ -95,8 +97,7 @@ $('stopButton').addEventListener("click", async () => {
     {
         const response = await fetch(`${baseHost}/status`, {  method: "GET",
                                                               cache: "no-store"
-                                                           });
-
+                                                           }  );
         if (!response.ok)
             throw new Error(`HTTP error: ${response.status}`);
 
@@ -194,9 +195,7 @@ $('setTimeButton').addEventListener("click", async () => {
                                                                headers: {  "Content-Type": "text/plain"
                                                                         },
                                                                body: dateTimeString
-                                                            }
-                                    );
-
+                                                            }  );
         if (!response.ok)
         {
             throw new Error("HTTP error: " + response.status);
@@ -217,87 +216,94 @@ let timeQueryInterval = null;
 
 async function queryServerStatus()
 {
+    let status;
+
     try
     {
         const response = await fetch(`${baseHost}/status`, {  method: "GET",
                                                               cache: "no-store"
-                                                           });
-
+                                                           }  );
         if (!response.ok)
             throw new Error(`HTTP error: ${response.status}`);
 
-        const status = await response.json();
+        status = await response.json();
 
-        console.log(status);
-
-        // Access individual fields
-        const bMonitoringInProgress = status.VIT_monitoringInProgress === 1;
-        const iVitGain              = status.VIT_gain;
-
-        const bRTConline            = status.RTC_bOnline === 1;
-        const bRTCtimeIsGood        = status.RTC_bTimeIsGood === 1;
-        const strRTCdateTime        = status.RTC_strDateTime;
-        const fTemperature          = Number.isFinite(status.RTC_fTemperature) ? status.RTC_fTemperature : NaN;
-
-        const bADConline            = status.ADC_bOnline;
-        const fADCvoltage           = Number.isFinite(status.ADC_fVoltage) ? status.ADC_fVoltage : NaN;
-        const fCurrent              = Number.isFinite(status.VIT_fCurrent) ? status.VIT_fCurrent : NaN;
-        const fPressure             = Number.isFinite(status.VIT_fPressureTorr) ? status.VIT_fPressureTorr : NaN;
-
-        const bSDcardPresent        = status.bSDcardPresent === 1;
-
-
-        if (bRTConline)
-        {
-            if (bRTCtimeIsGood)
-            {
-                $('currentTimeText').textContent = strRTCdateTime;
-
-                $('currentTimeRow').hidden = false;
-                $('setTimeRow').hidden     = true;
-            }
-            else
-            {
-                $('currentTimeRow').hidden = true;
-                $('setTimeRow').hidden     = false;
-            }
-
-            $('temperature').textContent   = "Temperature: " + fTemperature.toFixed(2) + " \u00B0C";
-        }
-        else
-        {
-            $('currentTimeRow').hidden = true;
-            $('setTimeRow').hidden     = true;
-        }
-
-        if (bADConline)
-        {
-            $('startButton').disabled = false;
-            $('stopButton').disabled  = false;
-
-            if (bMonitoringInProgress)
-            {
-                $('voltage').textContent  = "Voltage: " + fADCVoltage.toFixed(2) + " mV";
-                $('current').textContent  = "Current: " + fCurrent.toFixed(2) + gainLabels[iVitGain] + " mA";
-                $('pressure').textContent = "Pressure: " + fPressure.toFixed(2) + gainLabels[iVitGain] + " Torr";
-
-                //const fADCVoltageScaled = fADCvoltage * gainScale[iVitGain];
-                //$('voltage').textContent = fADCVoltageScaled.toFixed(2) + gainLabels[iVitGain];
-            }
-        }
-        else
-        {
-            $('startButton').disabled = true;
-            $('stopButton').disabled  = true;
-        }
-
-        return true;
     }
     catch (error)
     {
         console.error("Status query failed:", error);
         return false;
     }
+
+    console.log(status);
+
+    // Access individual fields
+    const bMonitoringInProgress = status.VIT_monitoringInProgress === 1;
+    const iVitGain              = status.VIT_gain;
+
+    const bRTConline            = status.RTC_bOnline === 1;
+    const bRTCtimeIsGood        = status.RTC_bTimeIsGood === 1;
+    const strRTCdateTime        = status.RTC_strDateTime;
+    const fTemperature          = Number.isFinite(status.RTC_fTemperature) ? status.RTC_fTemperature : NaN;
+
+    const bADConline            = status.ADC_bOnline === 1;
+    const fADCvoltage           = Number.isFinite(status.ADC_fVoltage) ? status.ADC_fVoltage : NaN;
+    const fCurrent              = Number.isFinite(status.VIT_fCurrent) ? status.VIT_fCurrent : NaN;
+    const fPressure             = Number.isFinite(status.VIT_fPressureTorr) ? status.VIT_fPressureTorr : NaN;
+
+    const bSDcardPresent        = status.bSDcardPresent === 1;
+
+    if (bSDcardPresent)
+        $('sdCardIcon').style.display = 'none';
+    else
+        $('sdCardIcon').style.display = 'block';
+        
+
+    if (bRTConline)
+    {
+        if (bRTCtimeIsGood)
+        {
+            $('currentTimeText').textContent = strRTCdateTime;
+
+            $('currentTimeRow').hidden = false;
+            $('setTimeRow').hidden     = true;
+        }
+        else
+        {
+            $('currentTimeRow').hidden = true;
+            $('setTimeRow').hidden     = false;
+        }
+
+        $('temperature').textContent   = "Temperature: " + fTemperature.toFixed(2) + " \u00B0C";
+    }
+    else
+    {
+        $('currentTimeRow').hidden = true;
+        $('setTimeRow').hidden     = true;
+    }
+
+    if (bADConline)
+    {
+        $('startButton').disabled = false;
+        $('stopButton').disabled  = false;
+
+        if (bMonitoringInProgress)
+        {
+            $('voltage').textContent  = "Voltage: " + fADCVoltage.toFixed(2) + " mV";
+            $('current').textContent  = "Current: " + fCurrent.toFixed(2) + gainLabels[iVitGain] + " mA";
+            $('pressure').textContent = "Pressure: " + fPressure.toFixed(2) + gainLabels[iVitGain] + " Torr";
+
+            //const fADCVoltageScaled = fADCvoltage * gainScale[iVitGain];
+            //$('voltage').textContent = fADCVoltageScaled.toFixed(2) + gainLabels[iVitGain];
+        }
+    }
+    else
+    {
+        $('startButton').disabled = true;
+        $('stopButton').disabled  = true;
+    }
+
+    return true;
 }
 
 
