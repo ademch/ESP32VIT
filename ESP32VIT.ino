@@ -267,10 +267,11 @@ void loop()
 			Serial.printf("ADC voltage: %f\n", pangeksavitStatus.fADCVoltage);
 
 			// I = (Uadc * vit_gain)/R
-			pangeksavitStatus.fVITcurrent = (pangeksavitStatus.fADCVoltage * vit_gainC[pangeksavitStatus.vit_gain]) / 100.0;
+			pangeksavitStatus.fVITcurrent = (pangeksavitStatus.fADCVoltage /** vit_gainC[pangeksavitStatus.vit_gain]*/) / 100.0;
 			Serial.printf("VIT gain: %d\n", pangeksavitStatus.vit_gain);
 			Serial.printf("VIT current: %f\n", pangeksavitStatus.fVITcurrent);
 
+			// P = Cgas * I
 			pangeksavitStatus.fVITpressureTorr = CalculatePressureTorr( pangeksavitStatus.fVITcurrent, pangeksavitStatus.gasIdx );
 			Serial.printf("VIT pressureTorr: %f\n", pangeksavitStatus.fVITpressureTorr);
 

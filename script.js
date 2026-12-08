@@ -32,7 +32,7 @@ $('startButton').addEventListener("click", async () => {
     const bMonitoringInProgress = status.VIT_monitoringInProgress === 1;
     const bRTConline            = status.RTC_bOnline === 1;
     const bRTCtimeIsGood        = status.RTC_bTimeIsGood === 1;
-    const bADSonline            = status.ADS_bOnline;
+    const bADConline            = status.ADC_bOnline;
     const bSDcardPresent        = status.bSDcardPresent === 1;
 
     if (bMonitoringInProgress)
@@ -159,12 +159,12 @@ function formatDateTime(date) {
 }
 
 const gainLabels = [
-    " mV",                      // 0 value corresponds to "0" calibration mode on VIT 
-    " mV",                      // 1 mV
-    "\u00D7 10\u207B\u00B9 mV", // x 10^-1 mV
-    "\u00D7 10\u207B\u00B2 mV", // x 10^-2 mV
-    "\u00D7 10\u207B\u00B3 mV", // x 10^-3 mV
-    "\u00D7 10\u207B\u2074 mV"  // x 10^-4 mV
+    "",                      // 0 value corresponds to "0" calibration mode on VIT 
+    "\u00D7 1",              // 1
+    "\u00D7 10\u207B\u00B9", // x 10^-1
+    "\u00D7 10\u207B\u00B2", // x 10^-2
+    "\u00D7 10\u207B\u00B3", // x 10^-3
+    "\u00D7 10\u207B\u2074"  // x 10^-4
 ];
 
 const gainScale = [1, 1, 10, 100, 1000, 10000];
@@ -239,10 +239,12 @@ async function queryServerStatus()
         const bRTConline            = status.RTC_bOnline === 1;
         const bRTCtimeIsGood        = status.RTC_bTimeIsGood === 1;
         const strRTCdateTime        = status.RTC_strDateTime;
-        const fTemperature          = status.RTC_fTemperature;
+        const fTemperature          = Number.isFinite(status.RTC_fTemperature) ? status.RTC_fTemperature : NaN;
 
-        const bADSonline            = status.ADS_bOnline;
-        const fADSvoltage           = status.ADS_fVoltage;
+        const bADConline            = status.ADC_bOnline;
+        const fADCvoltage           = Number.isFinite(status.ADC_fVoltage) ? status.ADC_fVoltage : NaN;
+        const fCurrent              = Number.isFinite(status.VIT_fCurrent) ? status.VIT_fCurrent : NaN;
+        const fPressure             = Number.isFinite(status.VIT_fPressureTorr) ? status.VIT_fPressureTorr : NaN;
 
         const bSDcardPresent        = status.bSDcardPresent === 1;
 
@@ -262,7 +264,7 @@ async function queryServerStatus()
                 $('setTimeRow').hidden     = false;
             }
 
-            $('temperature').textContent   = fTemperature.toFixed(2) + " \u00B0C";
+            $('temperature').textContent   = "Temperature: " + fTemperature.toFixed(2) + " \u00B0C";
         }
         else
         {
@@ -270,16 +272,19 @@ async function queryServerStatus()
             $('setTimeRow').hidden     = true;
         }
 
-        if (bADSonline)
+        if (bADConline)
         {
             $('startButton').disabled = false;
             $('stopButton').disabled  = false;
 
             if (bMonitoringInProgress)
             {
-                const fADSVoltageScaled = fADSvoltage * gainScale[iVitGain];
+                $('voltage').textContent  = "Voltage: " + fADCVoltage.toFixed(2) + " mV";
+                $('current').textContent  = "Current: " + fCurrent.toFixed(2) + gainLabels[iVitGain] + " mA";
+                $('pressure').textContent = "Current: " + fPressure.toFixed(2) + gainLabels[iVitGain] + " Torr";
 
-                $('voltage').textContent = fADSVoltageScaled.toFixed(2) + gainLabels[iVitGain];
+                //const fADCVoltageScaled = fADCvoltage * gainScale[iVitGain];
+                //$('voltage').textContent = fADCVoltageScaled.toFixed(2) + gainLabels[iVitGain];
             }
         }
         else

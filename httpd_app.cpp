@@ -215,16 +215,24 @@ static esp_err_t status_handler(httpd_req_t *req)
 
 		p += sprintf(p, "\"VIT_monitoringInProgress\":%d,", (int)pangeksavitStatus.bMonitoringInProgress);
 		p += sprintf(p, "\"VIT_gain\":%d,",					pangeksavitStatus.vit_gain);
-		p += sprintf(p, "\"VIT_fCurrent\":%f,",				pangeksavitStatus.fVITcurrent);
-		p += sprintf(p, "\"VIT_fPressureTorr\":%f,",		pangeksavitStatus.fVITpressureTorr);
+		p += sprintf(p, isnan(pangeksavitStatus.fVITcurrent) ?
+						"\"VIT_fCurrent\":null," :
+						"\"VIT_fCurrent\":%f,",				pangeksavitStatus.fVITcurrent);
+		p += sprintf(p, isnan(pangeksavitStatus.fVITpressureTorr) ?
+						"\"VIT_fPressureTorr\":null," :
+						"\"VIT_fPressureTorr\":%f,",		pangeksavitStatus.fVITpressureTorr);
 		p += sprintf(p, "\"VIT_gasIdx\":%d,",				pangeksavitStatus.gasIdx);
 		p += sprintf(p, "\"SD_bPresent\":%d,",				(int)pangeksavitStatus.bSDcardPresent);
 		p += sprintf(p, "\"RTC_bOnline\":%d,",				(int)rtc.bOnline);
 		p += sprintf(p, "\"RTC_bTimeIsGood\":%d,",			(int)rtc.bTimeIsGood);
-		p += sprintf(p, "\"RTC_fTemperature\":%f,",			pangeksavitStatus.fRTCtemperature);
+		p += sprintf(p, isnan(pangeksavitStatus.fRTCtemperature) ?
+						"\"RTC_fTemperature\":null," :
+						"\"RTC_fTemperature\":%f,", pangeksavitStatus.fRTCtemperature);
 		p += sprintf(p, "\"RTC_strDateTime\":\"%s\",",		pangeksavitStatus.strRTCdateTime.c_str());
-		p += sprintf(p, "\"ADS_bOnline\":%d,",				(int)adc.bOnline);
-		p += sprintf(p, "\"ADS_fVoltage\":%f",				pangeksavitStatus.fADCVoltage);
+		p += sprintf(p, "\"ADC_bOnline\":%d,",				(int)adc.bOnline);
+		p += sprintf(p, isnan(pangeksavitStatus.fADCVoltage) ?
+					    "\"ADC_fVoltage\":null" :
+			            "\"ADC_fVoltage\":%f",				pangeksavitStatus.fADCVoltage);
 
 		*p++ = '}';
 		*p++ = 0;		// end of the string
