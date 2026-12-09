@@ -255,9 +255,13 @@ void loop()
 	DS3231& rtc  = DS3231::getInstance();
 	ADS1115& adc = ADS1115::getInstance();
 
-	if (pangeksavitStatus.bMonitoringInProgress)
-	{
-		xSemaphoreTake(vitMutex, portMAX_DELAY);
+	PANGEKSAVITStatus statusSnapshot;
+	bool bSnapshotValid = false;
+
+	xSemaphoreTake(vitMutex, portMAX_DELAY);
+
+		if (pangeksavitStatus.bMonitoringInProgress)
+		{
 
 			pangeksavitStatus.strRTCdateTime = rtc.GetTime();
 			Serial.printf("Date time: %s\n", pangeksavitStatus.strRTCdateTime.c_str());
@@ -278,26 +282,9 @@ void loop()
 			Serial.printf("VIT pressureTorr: %f\n", pangeksavitStatus.fVITpressureTorr);
 
 
-			// Save reading to SDcard
-			if (pangeksavitStatus.bSDcardPresent)
-			{
-				char buffer[128];
-				snprintf(buffer, sizeof(buffer), "%s\t%.2f\t%.4f\n",
-					pangeksavitStatus.strRTCdateTime.c_str(),
-					pangeksavitStatus.fRTCtemperature,
-					pangeksavitStatus.fADCVoltage);
-
-				xSemaphoreTake(sdcardMutex, portMAX_DELAY);
-
-					File logFile = SD.open("/VIT_log.txt", FILE_APPEND);
-					if (logFile)
-					{
-						logFile.print(buffer);
-						logFile.close();
-					}
-
-				xSemaphoreGive(sdcardMutex);
-			}
+			// save snapshot to be able to release mutex asap and save to sdcard later
+			statusSnapshot = pangeksavitStatus;
+			//bSnapshotValid = true;
 
 			// ================= Analyze voltage range to select the right vit gain ====================
 			if (pangeksavitStatus.fADCVoltage >= UPPER_THRESHOLD_MV)
@@ -320,7 +307,29 @@ void loop()
 			}
 			// ==========================================================================================
 
-		xSemaphoreGive(vitMutex);
+		}
+
+	xSemaphoreGive(vitMutex);
+
+	// Save reading to SDcard
+	if (pangeksavitStatus.bSDcardPresent && bSnapshotValid)
+	{
+		char buffer[128];
+		snprintf(buffer, sizeof(buffer), "%s\t%.2f\t%.4f\n",
+										  statusSnapshot.strRTCdateTime.c_str(),
+										  statusSnapshot.fRTCtemperature,
+										  statusSnapshot.fADCVoltage);
+
+		xSemaphoreTake(sdcardMutex, portMAX_DELAY);
+
+			File logFile = SD.open("/VIT_log.txt", FILE_APPEND);
+			if (logFile)
+			{
+				logFile.print(buffer);
+				logFile.close();
+			}
+
+		xSemaphoreGive(sdcardMutex);
 	}
 
 	delay(2000);
